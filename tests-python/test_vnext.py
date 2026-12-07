@@ -79,9 +79,12 @@ def test_default_future_window_covers_c20_before_2026_calendar_end(signal_date, 
 
 
 def test_future_calendar_fails_closed_when_c20_needs_unconfigured_2027():
-    # With no official 2027 closure calendar, do not invent C20 target dates.
+    # Simulate the previous configuration rather than relying on the real calendar ending in 2026.
+    from dashboard.trading_calendar import configured_holidays
+    closed = configured_holidays()
+    closed_2026 = closed[closed.year == 2026]
     with pytest.raises(LookupError, match="official calendar has only 19 future sessions; need 20"):
-        extend_future_sessions(pd.DatetimeIndex(["2026-12-03"]))
+        extend_future_sessions(pd.DatetimeIndex(["2026-12-03"]), holidays=closed_2026)
 
 
 def test_typhoon_closure_mapping_is_unchanged_with_default_c20_window():

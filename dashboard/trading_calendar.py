@@ -6,6 +6,8 @@ exchange was open because a missing observation is not evidence of a closure.
 """
 from __future__ import annotations
 
+import logging
+
 import pandas as pd
 from pathlib import Path
 
@@ -78,10 +80,23 @@ def extend_future_sessions(
     historical = normalize_sessions(historical_sessions)
     closed = configured_holidays() if holidays is None else pd.DatetimeIndex(pd.to_datetime(holidays)).normalize()
     covered_years = sorted(set(closed.year))
-    search_end = historical[-1] + pd.Timedelta(days=max(periods * 3, 60))
-    if historical[-1].year in covered_years:
-        search_end = min(search_end, pd.Timestamp(year=historical[-1].year, month=12, day=31))
-    candidate = official_sessions(historical[-1] + pd.Timedelta(days=1), search_end, closed)
+    if periods <= 0:
+        raise ValueError("periods must be positive")
+    year = historical[-1].year
+    if year not in covered_years:
+        raise LookupError(f"official TWSE calendar is not configured for years: {[year]}")
+    # Only traverse contiguous configured years; never jump over a missing year.
+    last_year = year
+    while last_year + 1 in covered_years:
+        last_year += 1
+    start = historical[-1] + pd.Timedelta(days=1)
+    end = pd.Timestamp(year=last_year, month=12, day=31)
+    candidate = official_sessions(start, end, closed) if start <= end else pd.DatetimeIndex([])
+    if len(candidate) < max(40, periods) and len(candidate) >= periods:
+        logging.getLogger(__name__).warning(
+            "CALENDAR_COVERAGE_LOW: %d future sessions remain through %s; minimum=%d; update official annual calendar",
+            len(candidate), end.date(), periods,
+        )
     future = candidate[:periods]
     if len(future) < periods:
         raise LookupError(f"official calendar has only {len(future)} future sessions; need {periods}")
