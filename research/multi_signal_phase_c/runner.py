@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 from .analysis import evaluate, events_frame, prices_frame, summarize, event_study
 from .statistics import paired_shift, paired_summary
+from .session_repair import repair_sessions
 
 BASE_SHA='b1e92486d5d49c497d8443877854140bcd0d8f2a'
 AS_OF='2026-12-08'
@@ -50,6 +51,7 @@ def run(args):
     formal=pd.DataFrame(payload['historical_validation']); hist=pd.read_csv(inputs['phase_a'])
     p=log('01 prices',lambda:prices_frame(pd.read_csv(inputs['prices'])))
     sf=pd.read_csv(inputs['sessions']); sessions=pd.DatetimeIndex(pd.to_datetime(sf['date'],errors='raise'))
+    sessions, suspension_audit=log('01b suspension calendar',lambda:repair_sessions(sessions,p,calendar_verified=args.calendar_verified))
     if p.index.max()<pd.Timestamp(AS_OF): raise ValueError('prices end before baseline cutoff')
     # The repo calendar covers 2026; validate exact 2026 session coverage independently of price presence.
     from dashboard.trading_calendar import official_sessions
@@ -64,7 +66,7 @@ def run(args):
     # Cohorts remain separate; no pooled OOS claim.
     formal_rows['cohort']='FORMAL_SNAPSHOT'; historical_rows['cohort']='PHASE_A_SELECTED_HISTORY'
     rows=pd.concat([formal_rows,historical_rows],ignore_index=True); rows['year']=rows.signal_date.dt.year; rows['month']=rows.signal_date.dt.strftime('%Y-%m'); rows['institutional_regime']=np.where(rows.signal_date<pd.Timestamp('2015-06-01'),'PRE_2015','POST_2015')
-    tables={'baseline_reconciliation':baseline,'event_level_results':rows, 'paired_shift_delta':paired_shift(rows), 'paired_shift_summary':paired_summary(rows)}
+    tables={'session_repair_audit':suspension_audit,'effective_sessions':pd.DataFrame({'date':sessions}),'baseline_reconciliation':baseline,'event_level_results':rows, 'paired_shift_delta':paired_shift(rows), 'paired_shift_summary':paired_summary(rows)}
     for name,cols in [('shift_summary',['cohort','shift']),('shift_by_signal',['cohort','economic_signal_id','horizon','shift']),('shift_by_year',['cohort','year','shift']),('shift_by_month',['cohort','month','shift']),('regime_summary',['cohort','institutional_regime','regime','shift']),('shift_by_origin',['cohort','event_origin','shift'])]:
         tables[name]=summarize(rows,cols)
     tables['event_study']=pd.concat([event_study(formal,p,sessions,AS_OF).assign(cohort='FORMAL_SNAPSHOT'),event_study(hist,p,sessions,AS_OF).assign(cohort='PHASE_A_SELECTED_HISTORY')],ignore_index=True)
