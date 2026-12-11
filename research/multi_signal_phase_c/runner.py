@@ -8,6 +8,7 @@ import pandas as pd
 from .analysis import evaluate, events_frame, prices_frame, summarize, event_study
 from .statistics import paired_shift, paired_summary
 from .session_repair import repair_sessions
+from .calendar_repair import reconcile_2026
 
 BASE_SHA='b1e92486d5d49c497d8443877854140bcd0d8f2a'
 AS_OF='2026-12-08'
@@ -55,18 +56,20 @@ def run(args):
     if p.index.max()<pd.Timestamp(AS_OF): raise ValueError('prices end before baseline cutoff')
     # The repo calendar covers 2026; validate exact 2026 session coverage independently of price presence.
     from dashboard.trading_calendar import official_sessions
-    actual=sessions[(sessions>=pd.Timestamp('2026-01-01'))&(sessions<=pd.Timestamp(AS_OF))]
     expected=official_sessions('2026-01-01',AS_OF)
-    if not actual.equals(expected): raise ValueError('2026 session coverage mismatch')
+    sessions, closure_audit=log('01c calendar and price coverage',lambda:reconcile_2026(sessions,p,expected,AS_OF,calendar_verified=args.calendar_verified))
     if args.mode=='smoke': hist=hist.tail(100)
     elif args.mode=='pilot': hist=hist[pd.to_datetime(hist.signal_date).dt.year>=2024]
     formal_rows=log('02 formal shifts',lambda:evaluate(formal,p,sessions,AS_OF))
     baseline=log('03 baseline',lambda:reconcile(formal,formal_rows))
+    common=formal_rows.loc[formal_rows.common_matured & formal_rows['shift'].eq(0)]
+    coverage={'common_events':len(common),'classified':int(common.regime.notna().sum())}
+    if coverage['common_events']!=68 or coverage['classified']!=68: raise ValueError(f'formal regime coverage failed: {coverage}')
     historical_rows=log('04 historical shifts',lambda:evaluate(hist,p,sessions,AS_OF))
     # Cohorts remain separate; no pooled OOS claim.
     formal_rows['cohort']='FORMAL_SNAPSHOT'; historical_rows['cohort']='PHASE_A_SELECTED_HISTORY'
     rows=pd.concat([formal_rows,historical_rows],ignore_index=True); rows['year']=rows.signal_date.dt.year; rows['month']=rows.signal_date.dt.strftime('%Y-%m'); rows['institutional_regime']=np.where(rows.signal_date<pd.Timestamp('2015-06-01'),'PRE_2015','POST_2015')
-    tables={'session_repair_audit':suspension_audit,'effective_sessions':pd.DataFrame({'date':sessions}),'baseline_reconciliation':baseline,'event_level_results':rows, 'paired_shift_delta':paired_shift(rows), 'paired_shift_summary':paired_summary(rows)}
+    tables={'market_closure_audit':closure_audit,'regime_coverage':pd.DataFrame([coverage]),'session_repair_audit':suspension_audit,'effective_sessions':pd.DataFrame({'date':sessions}),'baseline_reconciliation':baseline,'event_level_results':rows, 'paired_shift_delta':paired_shift(rows), 'paired_shift_summary':paired_summary(rows)}
     for name,cols in [('shift_summary',['cohort','shift']),('shift_by_signal',['cohort','economic_signal_id','horizon','shift']),('shift_by_year',['cohort','year','shift']),('shift_by_month',['cohort','month','shift']),('regime_summary',['cohort','institutional_regime','regime','shift']),('shift_by_origin',['cohort','event_origin','shift'])]:
         tables[name]=summarize(rows,cols)
     tables['event_study']=pd.concat([event_study(formal,p,sessions,AS_OF).assign(cohort='FORMAL_SNAPSHOT'),event_study(hist,p,sessions,AS_OF).assign(cohort='PHASE_A_SELECTED_HISTORY')],ignore_index=True)
@@ -83,7 +86,7 @@ def run(args):
         provenance[name]['archived_path']=str(dest.relative_to(out))
     (out/'source_manifest.json').write_text(json.dumps(provenance,indent=2))
     (out/'run_info.json').write_text(json.dumps({'git_sha':git,'mode':args.mode,'python':platform.python_version(),'pandas':pd.__version__,'numpy':np.__version__,'as_of':AS_OF,'config':{'shifts':[0,1,2,3,5],'rv_window':20,'er_window':20,'reference_window':252}},indent=2))
-    (out/'audit.json').write_text(json.dumps({'status':'EXPLORATORY_COMPLETE','production_go':'NO_GO','baseline':'PASS','calendar_2026':'CONFIG_RECONCILED','historical_calendar':'USER_ATTESTED_NOT_INDEPENDENTLY_VERIFIED' if args.calendar_verified else 'PROXY_ONLY','PIT':'NOT_PERFORMED','C4':'PARTIAL_EXPLORATORY_PAIRED_YEAR_CLUSTER_BOOTSTRAP_ONLY','untouched_OOS':'NOT_AVAILABLE','costs':'NOT_PERFORMED','rows':len(rows),'excluded_by_status':rows.status.value_counts().to_dict(),'outputs':{str(p.relative_to(out)):sha(p) for p in out.rglob('*') if p.is_file() and p.name!='audit.json'}},indent=2))
+    (out/'audit.json').write_text(json.dumps({'status':'EXPLORATORY_COMPLETE','production_go':'NO_GO','baseline':'PASS','calendar_2026':'CONFIG_AND_PRICE_COVERAGE_RECONCILED','formal_regime_coverage':coverage,'historical_calendar':'USER_ATTESTED_NOT_INDEPENDENTLY_VERIFIED' if args.calendar_verified else 'PROXY_ONLY','PIT':'NOT_PERFORMED','C4':'PARTIAL_EXPLORATORY_PAIRED_YEAR_CLUSTER_BOOTSTRAP_ONLY','untouched_OOS':'NOT_AVAILABLE','costs':'NOT_PERFORMED','rows':len(rows),'excluded_by_status':rows.status.value_counts().to_dict(),'outputs':{str(p.relative_to(out)):sha(p) for p in out.rglob('*') if p.is_file() and p.name!='audit.json'}},indent=2))
     print('ARCHIVE:',out,flush=True)
 
 def main():

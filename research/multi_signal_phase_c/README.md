@@ -22,3 +22,7 @@ Do not interpret the results as actionable signals, change weights or update the
 
 ## Draft update
 Paired shift +1 vs 0 is reported with equal-date means and exploratory calendar-year cluster bootstrap (minimum five year clusters). HAC, FDR, regime interaction inference, purge/embargo and confirmatory OOS remain pending. Source event CSV hash independently captured from the existing Phase A Drive file. Notebook pins the reviewed code commit in a subsequent notebook-only commit. No production changes.
+
+## v4 frozen replay
+
+The 2026-07-10 Bavi typhoon closure is explicitly configured (https://www.cna.com.tw/news/afe/202607090360.aspx). The replay accepts this one documented stale session in the unverified archived calendar; unexpected gaps fail closed. 2025 ETF suspension remains separate. The 2026 calendar is reconciled against observed price coverage through 2026-12-08, not claimed independently certified for all dates. Formal common-event regime coverage must be 68/68. The notebook reuses the immutable 2026-12-11 v3 raw snapshot and checks all four SHA-256 hashes before running. No FinLab calls or production signal changes. Local regression: 72/72 baseline, 6,985 historical events, 6,968 common events, 9 synthetic tests in local subset. Full CI and notebook replay are separate gates.
