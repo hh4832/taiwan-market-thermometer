@@ -21,6 +21,10 @@ type TargetView = {
   signal_groups?: Group[];
 };
 type DateView = {
+  research_relative_stronger_count?: Scalar;
+  research_relative_weaker_count?: Scalar;
+  research_absolute_bullish_count?: Scalar;
+  research_absolute_bearish_count?: Scalar;
   status?: Scalar;
   target_date?: Scalar;
   selected_trading_date?: Scalar;
@@ -76,7 +80,7 @@ function Direction({ row }: { row: Row }) {
   const direction = row.evidence_scope === "relative"
     ? row.canonical_direction === "bullish" ? "相對偏強" : row.canonical_direction === "bearish" ? "相對偏弱" : "相對方向未確認"
     : value(row.direction_label ?? row.direction);
-  const tone = direction.includes("多") ? "production" : direction.includes("空") ? "bearish" : "neutral";
+  const tone = row.research_status === "RETEST" ? "backfill" : direction.includes("多") ? "production" : direction.includes("空") ? "bearish" : "neutral";
   return <Chip tone={tone}>{direction}</Chip>;
 }
 
@@ -94,7 +98,7 @@ function SignalCard({ row }: { row: Row }) {
   const production = row.formal_vote_eligible === true;
   if (row.source === "options" && row.subject === "options_volume") row = { ...row, signal_identity: "選擇權成交量 PCR" };
   if (row.source === "options" && row.subject === "options_open_interest") row = { ...row, signal_identity: "選擇權未平倉量 PCR" };
-  return <details className="signal-card"><summary><div><span className="kicker">{sourceName(row.source)} · {value(row.horizon)}</span><h3>{value(row.signal_identity ?? row.plain_definition)}</h3><small>{value(row.signal_date)} → {value(row.target_date)} · {value(row.research_status)}</small></div><div className="card-status"><Direction row={row} /><Chip tone={production ? "production" : "backfill"}>{production ? "PRODUCTION" : "RESEARCH"}</Chip></div></summary><div className="evidence-body">{row.research_flag && <div className="scope-note"><b>Parameter island</b><br />{value(row.research_warning)}</div>}<p className="plain">{value(row.metric_definition ?? row.plain_definition)}</p><div className="evidence-grid"><Meta label="SIGNAL DATE" value={value(row.signal_date)} /><Meta label="ENTRY DATE" value={value(row.entry_date)} /><Meta label="TARGET DATE" value={value(row.target_date)} /><Meta label="HORIZON" value={value(row.horizon)} /><Meta label="RAW VALUE" value={value(row.raw_value_display ?? row["指標原始值"])} /><Meta label="RAW UNIT" value={value(row.raw_unit)} /><Meta label="NORMALIZED" value={value(row.normalized_value)} /><Meta label="THRESHOLD" value={value(row.threshold)} /><Meta label="LOOKBACK" value={row.lookback_days === null ? "N/A" : `${value(row.lookback_days)} sessions`} /><Meta label="ROLLING WINDOW" value={row.rolling_window === null ? "N/A" : `${value(row.rolling_window)} sessions`} /><Meta label="BOUNDARY" value={value(row.boundary_inclusivity)} /><Meta label="MATCHED" value={value(row.matched)} /><Meta label="EVIDENCE SCOPE" value={value(row.evidence_scope)} /><Meta label="MEAN RETURN" value={value(row.historical_mean_return)} /><Meta label="MEDIAN RETURN" value={value(row.historical_median_return)} /><Meta label="RELATIVE MEAN" value={value(row.relative_mean_return)} /><Meta label="WIN RATE" value={value(row.historical_win_rate)} /><Meta label="SAMPLE N" value={value(row.sample_size)} /><Meta label="FAMILY FDR" value={value(row.family_fdr)} /><Meta label="GLOBAL FDR" value={value(row.global_fdr)} /><Meta label="EVIDENCE" value={`Level ${value(row.evidence_grade)}`} /><Meta label="RESEARCH FLAG" value={value(row.research_flag)} /></div><div className="mechanism"><p><span>FORMULA</span>{value(row.raw_metric_formula)}</p><p><span>MARKET MECHANISM</span>{value(row.market_mechanism)}</p><p><span>RISKS</span>{value(row.risks)}</p></div></div></details>;
+  return <details className="signal-card"><summary><div><span className="kicker">{sourceName(row.source)} · {value(row.horizon)}</span><h3>{value(row.signal_identity ?? row.plain_definition)}</h3><small>{value(row.signal_date)} → {value(row.target_date)} · {value(row.research_status)}</small></div><div className="card-status"><Direction row={row} /><Chip tone={production ? "production" : "backfill"}>{production ? "PRODUCTION" : "RESEARCH"}</Chip></div></summary><div className="evidence-body">{row.research_flag && <div className="scope-note"><b>Parameter island</b><br />{value(row.research_warning)}</div>}<a className="health-link" href="#health">查看 Market Health 市場警示與歷史範圍</a><p className="plain">{value(row.metric_definition ?? row.plain_definition)}</p><div className="evidence-grid"><Meta label="SIGNAL DATE" value={value(row.signal_date)} /><Meta label="ENTRY DATE" value={value(row.entry_date)} /><Meta label="TARGET DATE" value={value(row.target_date)} /><Meta label="HORIZON" value={value(row.horizon)} /><Meta label="RAW VALUE" value={value(row.raw_value_display ?? row["指標原始值"])} /><Meta label="RAW UNIT" value={value(row.raw_unit)} /><Meta label="NORMALIZED · PR / Z" value={value(row.normalized_value)} /><Meta label="THRESHOLD" value={value(row.threshold)} /><Meta label="LOOKBACK" value={row.lookback_days === null ? "N/A" : `${value(row.lookback_days)} sessions`} /><Meta label="ROLLING WINDOW" value={row.rolling_window === null ? "N/A" : `${value(row.rolling_window)} sessions`} /><Meta label="BOUNDARY" value={value(row.boundary_inclusivity)} /><Meta label="MATCHED" value={value(row.matched)} /><Meta label="EVIDENCE SCOPE" value={value(row.evidence_scope)} /><Meta label="MEAN RETURN" value={value(row.historical_mean_return)} /><Meta label="MEDIAN RETURN" value={value(row.historical_median_return)} /><Meta label="RELATIVE MEAN" value={value(row.relative_mean_return)} /><Meta label="WIN RATE" value={value(row.historical_win_rate)} /><Meta label="SAMPLE N" value={value(row.sample_size)} /><Meta label="FAMILY FDR" value={value(row.family_fdr)} /><Meta label="GLOBAL FDR" value={value(row.global_fdr)} /><Meta label="EVIDENCE" value={`Level ${value(row.evidence_grade)}`} /><Meta label="RESEARCH FLAG" value={value(row.research_flag)} /></div><div className="mechanism"><p><span>FORMULA</span>{value(row.raw_metric_formula)}</p><p><span>MARKET MECHANISM</span>{value(row.market_mechanism)}</p><p><span>RISKS</span>{value(row.risks)}</p></div></div></details>;
 }
 
 function CountStrip({ view }: { view: DateView }) {
@@ -130,7 +134,25 @@ function Overview({ payload, setPage }: { payload: Payload; setPage: (page: Page
   return <div className="view"><div className="title-row"><div><span className="kicker">OVERVIEW / FORECAST-CENTRIC MONITOR</span><h1>最新研究狀態</h1><p>GitHub 定義研究與計算；Work 只呈現 production publication。</p></div><Chip tone="production">{value(payload.provenance.evaluation_result)}</Chip></div><Provenance payload={payload} /><MarketHealthMonitor health={payload.market_health} asOf={value(payload.provenance.data_date)} compact onOpen={() => setPage("health")} /><ForecastSection payload={payload} compact /><ValidationSection payload={payload} compact /><PostCloseSection payload={payload} compact /><div className="two-col"><button className="portal-card" onClick={() => setPage("forecast")}><span className="kicker">FULL FORECAST VIEW</span><h3>展開全部訊號</h3><p>依 target date、economic signal 與 horizon 查看。</p><b>開啟 Forecast →</b></button><button className="portal-card" onClick={() => setPage("research")}><span className="kicker">CANONICAL REGISTRY</span><h3>Research Evidence</h3><p>{payload.research_evidence.length} 個研究定義；Evidence A 不等於正式啟用。</p><b>檢視證據 →</b></button></div><section className="contract"><span className="kicker">READING CONTRACT</span><div><p><b>Matched ≠ Production</b><br />是否命中、能否正式計票、事後 Outcome 是三個不同狀態。</p><p><b>VALID_NO_SIGNAL ≠ DATA_UNAVAILABLE</b><br />前者資料有效但未命中；後者不能判讀。</p><p><b>票數不是機率</b><br />FDR 與歷史勝率都不是本次命中機率。</p></div></section></div>;
 }
 
-function Forecast({ payload }: { payload: Payload }) { return <div className="view"><div className="title-row"><div><span className="kicker">FORECAST / SIGNAL LEDGER</span><h1>預測日期視角</h1><p>同一 economic signal 的多個 horizon 以群組呈現，但每筆 event 仍各自保留。</p></div><Chip tone="active">SCHEMA {payload.schema_version}</Chip></div><ForecastSection payload={payload} /><PostCloseSection payload={payload} /></div>; }
+function ForecastCalendar({ payload }: { payload: Payload }) {
+  return <section className="date-block"><h2>預測行事曆</h2>
+    {([["目標日期", payload.target_date_calendar], ["訊號日期", payload.forecast_calendar]] as const).map(([label, rows]) =>
+      <details className="history-card" key={label} open={label === "目標日期"}>
+        <summary>{label} · {rows.length} 筆</summary>
+        <div className="calendar-grid">{[...rows].reverse().map((r, i) =>
+          <details className="calendar-card" key={i}>
+            <summary><strong>{value(label === "目標日期" ? r.target_date : r.signal_date ?? r.date)}</strong>
+              <div className="vote-row"><span className="chip production">多 {value(r.bullish_count)}</span>
+                <span className="chip bearish">空 {value(r.bearish_count)}</span>
+                <span className="chip neutral">淨票 {value(r.net_vote)}</span></div>
+            </summary>
+            <p>{value(r.active_signals ?? r.signal_id)}</p>
+          </details>)}</div>
+      </details>)}
+  </section>;
+}
+
+function Forecast({ payload }: { payload: Payload }) { return <div className="view"><div className="title-row"><div><span className="kicker">FORECAST / SIGNAL LEDGER</span><h1>預測日期視角</h1><p>同一 economic signal 的多個 horizon 以群組呈現，但每筆 event 仍各自保留。</p></div><Chip tone="active">SCHEMA {payload.schema_version}</Chip></div><ForecastSection payload={payload} /><PostCloseSection payload={payload} /><ForecastCalendar payload={payload} /></div>; }
 
 function History({ payload }: { payload: Payload }) {
   const counts = (origin: string) => payload.historical_validation.filter(row => row.event_origin === origin && row.maturity === "MATURED").length;
@@ -139,7 +161,9 @@ function History({ payload }: { payload: Payload }) {
 
 function EvidenceCard({ item }: { item: Row }) {
   const status = value(item.research_status), eligible = status === "RETAINED" && item.activation_ready === true && item.evidence_scope !== "relative", conditional = item.direction_mode === "conditional";
-  const direction = conditional ? "條件式" : item.evidence_scope === "relative" ? (item.direction === "bullish" ? "相對偏強" : "相對偏弱") : item.direction === "bullish" ? "偏多" : "偏空";
+  const direction = item.evidence_scope === "relative"
+    ? item.direction === "bullish" ? "相對偏強" : item.direction === "bearish" ? "相對偏弱" : "相對方向未確認"
+    : conditional ? "條件式" : item.direction === "bullish" ? "偏多" : item.direction === "bearish" ? "偏空" : "UNKNOWN";
   return <details className="evidence-card"><summary><div className="evidence-id"><span>{sourceName(item.source)} · C{value(item.horizon)}</span><h3>{value(item.plain_definition)}</h3><small>{value(item.signal_id)}</small></div><div className="traffic"><span className={`traffic-dot ${status.toLowerCase()}`} /><b>{status}</b>{!eligible && <em>NOT PRODUCTION-ELIGIBLE</em>}</div></summary><div className="evidence-body">{conditional && <div className="scope-note">Margin / Short 的報酬與勝率是 PR95 flow-group 描述統計；FDR / Evidence Level 是 FlowHigh × continuous Prior5D interaction 檢定。</div>}{item.research_flag && <div className="scope-note"><b>Parameter island</b><br />此結果在鄰近參數未呈現一致支持，穩健性較弱。</div>}<div className="evidence-grid"><Meta label="DIRECTION MODE" value={value(item.direction_mode)} /><Meta label="CANONICAL DIRECTION" value={direction} /><Meta label="INTERACTION SIGN" value={value(item.interaction_sign)} /><Meta label="EVIDENCE SCOPE" value={value(item.evidence_scope)} /><Meta label="THRESHOLD LOWER" value={value(item.threshold_lower)} /><Meta label="THRESHOLD UPPER" value={value(item.threshold_upper)} /><Meta label="NORMALIZATION" value={value(item.normalization)} /><Meta label="ACTIVATION READY" value={value(item.activation_ready)} /><Meta label="MEAN RETURN" value={pct(item.mean_return)} /><Meta label="MEDIAN RETURN" value={pct(item.median_return)} /><Meta label="WIN RATE" value={rate(item.win_rate)} /><Meta label="SAMPLE N" value={value(item.sample_size)} /><Meta label="RELATIVE MEAN" value={pct(item.relative_mean_return)} /><Meta label="FAMILY FDR" value={fdr(item.family_fdr)} /><Meta label="GLOBAL FDR" value={fdr(item.global_fdr)} /><Meta label="EVIDENCE" value={`Level ${value(item.evidence_grade)}`} /><Meta label="RESEARCH FLAG" value={value(item.research_flag)} /></div><div className="mechanism"><p><span>FORMULA</span>{value(item.formula)}</p><p><span>MARKET MECHANISM</span>{value(item.market_mechanism)}</p><p><span>RISKS</span>{value(item.risks)}</p></div></div></details>;
 }
 
@@ -159,6 +183,18 @@ function Unavailable({ message }: { message: string }) { return <div className="
 
 export default function Home() {
   const [page, setPage] = useState<Page>("overview"), [payload, setPayload] = useState<Payload | null>(null), [error, setError] = useState("正在讀取 GitHub production publication payload…");
-  useEffect(() => { fetch("/api/market-data", { cache: "no-store" }).then(async response => { if (!response.ok) throw new Error(`publication endpoint ${response.status}`); return response.json(); }).then(data => { setPayload(data); setError(""); }).catch(reason => setError(reason instanceof Error ? reason.message : "publication payload unavailable")); }, []);
-  return <main><Header page={page} setPage={setPage} payload={payload} /><div className="content">{!payload ? <Unavailable message={error} /> : <>{page === "overview" && <Overview payload={payload} setPage={setPage} />}{page === "forecast" && <Forecast payload={payload} />}{page === "history" && <History payload={payload} />}{page === "research" && <Research payload={payload} />}{page === "system" && <System payload={payload} />}{page === "health" && <div className="view"><MarketHealthMonitor health={payload.market_health} asOf={value(payload.provenance.data_date)} /></div>}</>}</div><nav className="bottom-nav">{NAV.map(item => <button key={item.id} onClick={() => setPage(item.id)} className={page === item.id ? "active" : ""}><span>{item.id === "overview" ? "⌂" : item.id === "forecast" ? "□" : item.id === "history" ? "✓" : item.id === "research" ? "A" : ">_"}</span>{item.short}</button>)}</nav><footer><span>TAIWAN MARKET THERMOMETER · PRESENTATION LAYER</span><span>Research monitoring only · not investment advice</span></footer></main>;
+  useEffect(() => {
+    const navigate = () => {
+      if (location.hash === "#health") {
+        setPage("health");
+        history.replaceState(history.state, "", location.pathname + location.search);
+        window.scrollTo(0, 0);
+      }
+    };
+    navigate();
+    window.addEventListener("hashchange", navigate);
+    return () => window.removeEventListener("hashchange", navigate);
+  }, []);
+  useEffect(() => { fetch("/api/market-data", { cache: "no-store" }).then(async response => { if (!response.ok) throw new Error(`publication endpoint ${response.status}`); return response.json(); }).then(data => { setPayload(data as Payload); setError(""); }).catch(reason => setError(reason instanceof Error ? reason.message : "publication payload unavailable")); }, []);
+  return <main><Header page={page} setPage={setPage} payload={payload} /><div className="content">{!payload ? <Unavailable message={error} /> : <>{page === "overview" && <Overview payload={payload} setPage={setPage} />}{page === "forecast" && <Forecast payload={payload} />}{page === "history" && <History payload={payload} />}{page === "research" && <Research payload={payload} />}{page === "system" && <System payload={payload} />}{page === "health" && <div className="view"><MarketHealthMonitor health={payload.market_health} asOf={value(payload.provenance.data_date)} /></div>}</>}</div><nav className="bottom-nav">{NAV.map(item => <button key={item.id} onClick={() => setPage(item.id)} className={page === item.id ? "active" : ""}><span>{item.id === "overview" ? "⌂" : item.id === "forecast" ? "□" : item.id === "history" ? "✓" : item.id === "research" ? "A" : item.id === "health" ? "◎" : ">_"}</span>{item.short}</button>)}</nav><footer><span>TAIWAN MARKET THERMOMETER · PRESENTATION LAYER</span><span>Research monitoring only · not investment advice</span></footer></main>;
 }
