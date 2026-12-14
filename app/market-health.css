@@ -17,3 +17,6 @@
 .mh-feature .mh-impact{padding:7px;border-radius:5px;line-height:1.6;font-size:12px}
 
 @media(max-width:480px){.mh-feature-grid{grid-template-columns:1fr}}
+
+/* Expand warning counts without changing the calendar or forecast controls. */
+.mh-impact-details summary{cursor:pointer;font-weight:600;overflow-wrap:anywhere}.mh-impact-details summary:focus-visible{outline:2px solid #176c60;outline-offset:2px}.mh-impact-item{margin-top:8px;border:1px solid #dce4e2;border-radius:6px;background:#fff;color:#17302f;padding:8px;display:grid;gap:5px;min-width:0;overflow-wrap:anywhere}.mh-impact-item b{font-size:12px;font-weight:650}.mh-impact-item p{margin:0}.mh-impact-item small{font-size:11px}.mh-impact-ref{display:grid;grid-template-columns:34px minmax(0,1fr);gap:5px;align-items:start}.mh-ref-cell{display:grid;gap:3px;font-size:12px;white-space:normal;min-width:0}.mh-ref-cell>span:first-child{width:fit-content;border-radius:3px;padding:2px 5px;font-weight:600}.mh-ref-cell small{font-size:11px}.mh-mini-grid{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:900px){.mh-mini-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.mh-mini-grid{grid-template-columns:1fr}}
