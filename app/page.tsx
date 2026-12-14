@@ -59,10 +59,10 @@ type Payload = {
 
 const NAV: { id: Page; label: string; short: string }[] = [
   { id: "overview", label: "Overview", short: "Overview" },
+  { id: "health", label: "Market Health", short: "Health" },
   { id: "forecast", label: "Forecast", short: "Forecast" },
   { id: "history", label: "Validation", short: "History" },
   { id: "research", label: "Research Evidence", short: "Research" },
-  { id: "health", label: "Market Health", short: "Health" },
   { id: "system", label: "System Health", short: "System" },
 ];
 
@@ -134,21 +134,40 @@ function Overview({ payload, setPage }: { payload: Payload; setPage: (page: Page
   return <div className="view"><div className="title-row"><div><span className="kicker">OVERVIEW / FORECAST-CENTRIC MONITOR</span><h1>最新研究狀態</h1><p>GitHub 定義研究與計算；Work 只呈現 production publication。</p></div><Chip tone="production">{value(payload.provenance.evaluation_result)}</Chip></div><Provenance payload={payload} /><MarketHealthMonitor health={payload.market_health} asOf={value(payload.provenance.data_date)} compact onOpen={() => setPage("health")} /><ForecastSection payload={payload} compact /><ValidationSection payload={payload} compact /><PostCloseSection payload={payload} compact /><div className="two-col"><button className="portal-card" onClick={() => setPage("forecast")}><span className="kicker">FULL FORECAST VIEW</span><h3>展開全部訊號</h3><p>依 target date、economic signal 與 horizon 查看。</p><b>開啟 Forecast →</b></button><button className="portal-card" onClick={() => setPage("research")}><span className="kicker">CANONICAL REGISTRY</span><h3>Research Evidence</h3><p>{payload.research_evidence.length} 個研究定義；Evidence A 不等於正式啟用。</p><b>檢視證據 →</b></button></div><section className="contract"><span className="kicker">READING CONTRACT</span><div><p><b>Matched ≠ Production</b><br />是否命中、能否正式計票、事後 Outcome 是三個不同狀態。</p><p><b>VALID_NO_SIGNAL ≠ DATA_UNAVAILABLE</b><br />前者資料有效但未命中；後者不能判讀。</p><p><b>票數不是機率</b><br />FDR 與歷史勝率都不是本次命中機率。</p></div></section></div>;
 }
 
+const CALENDAR_PAGE_SIZE = 10;
+
+function CalendarGroup({ label, rows, isTarget }: { label: string; rows: Row[]; isTarget: boolean }) {
+  const [page, setPage] = useState(0);
+  const date = (r: Row) => value(isTarget ? r.target_date : r.signal_date ?? r.date);
+  // Rank by the sum of canonical directional votes, not net vote or research variants.
+  // Never mutate the published payload; ties use newest date first.
+  const sorted = [...rows].sort((a, b) =>
+    (num(b.bullish_count) + num(b.bearish_count)) - (num(a.bullish_count) + num(a.bearish_count))
+    || date(b).localeCompare(date(a)));
+  const pages = Math.max(1, Math.ceil(sorted.length / CALENDAR_PAGE_SIZE));
+  const current = Math.min(page, pages - 1);
+  const offset = current * CALENDAR_PAGE_SIZE;
+  const shown = sorted.slice(offset, offset + CALENDAR_PAGE_SIZE);
+  return <details className="history-card" open={isTarget}>
+    <summary>{label} · 共 {rows.length} 筆</summary>
+    <div className="calendar-controls"><span>依正式多＋空票數降冪，同票數依日期新到舊；顯示 {rows.length ? offset + 1 : 0}–{offset + shown.length} / {rows.length} 筆</span></div>
+    <div className="calendar-grid">{shown.map((r, i) =>
+      <details className="calendar-card" key={date(r) + "-" + (offset+i)}>
+        <summary><strong>{date(r)}</strong>
+          <div className="vote-row"><span className="chip production">多 {value(r.bullish_count)}</span>
+            <span className="chip bearish">空 {value(r.bearish_count)}</span>
+            <span className="chip neutral">淨票 {value(r.net_vote)}</span></div>
+        </summary>
+        <p>{value(r.active_signals ?? r.signal_id)}</p>
+      </details>)}</div>
+    {pages > 1 && <div className="calendar-controls"><button className="mh-button" disabled={current === 0} onClick={() => setPage(current - 1)}>上一頁</button><span>第 {current + 1} / {pages} 頁</span><button className="mh-button" disabled={current + 1 >= pages} onClick={() => setPage(current + 1)}>下一頁</button></div>}
+  </details>;
+}
+
 function ForecastCalendar({ payload }: { payload: Payload }) {
   return <section className="date-block"><h2>預測行事曆</h2>
-    {([["目標日期", payload.target_date_calendar], ["訊號日期", payload.forecast_calendar]] as const).map(([label, rows]) =>
-      <details className="history-card" key={label} open={label === "目標日期"}>
-        <summary>{label} · {rows.length} 筆</summary>
-        <div className="calendar-grid">{[...rows].reverse().map((r, i) =>
-          <details className="calendar-card" key={i}>
-            <summary><strong>{value(label === "目標日期" ? r.target_date : r.signal_date ?? r.date)}</strong>
-              <div className="vote-row"><span className="chip production">多 {value(r.bullish_count)}</span>
-                <span className="chip bearish">空 {value(r.bearish_count)}</span>
-                <span className="chip neutral">淨票 {value(r.net_vote)}</span></div>
-            </summary>
-            <p>{value(r.active_signals ?? r.signal_id)}</p>
-          </details>)}</div>
-      </details>)}
+    <CalendarGroup label="目標日期" rows={payload.target_date_calendar} isTarget />
+    <CalendarGroup label="訊號日期" rows={payload.forecast_calendar} isTarget={false} />
   </section>;
 }
 
