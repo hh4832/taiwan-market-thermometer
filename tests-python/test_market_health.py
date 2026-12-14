@@ -101,6 +101,9 @@ def test_shadow_projection_uses_canonical_vote_and_never_research_hits():
     events = (e,opt); before=build_forecast_calendar(events)
     health=build_market_health(close,b,sessions,"2026-11-09",(),events+events,frame)
     assert len(health["retrospective"]) == 2
+    assert all("formal_outside" in f and "research_unknown" in f for f in health["market_features"])
+    spot = next(r for r in health["modules"] if r["source"] == "spot_flow")
+    assert spot["production_ledger_count"] == 0 and spot["production_ledger_state"] == "NO_FORMAL_IN_LEDGER"
     byid={r["signal_id"]:r for r in health["retrospective"]}
     assert byid[FUTURE]["status"] == "CAUTION" and byid[FUTURE]["outcome"] == "HIT"
     assert byid[OPTION]["formal_vote_eligible"] is False

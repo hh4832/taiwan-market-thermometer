@@ -284,6 +284,15 @@ def build_market_health(adjusted_close, breadth, trading_sessions, data_date, ev
     future = sessions[sessions > pd.Timestamp(cutoff)]
     next_target = _date(future[0]) if len(future) else None
     current_signals = [r for r in retrospective if r["signal_date"] == cutoff or (next_target and r["target_date"] == next_target)]
+    # Impact counts refer to exact triggered variants, never votes or causal effects.
+    for feature in market:
+        key = feature["feature"]
+        for name, eligible in (("formal", True), ("research", False)):
+            selected = [r for r in current_signals if r["formal_vote_eligible"] == eligible]
+            diagnosed = [(r, next(f for f in r["features"] if f["feature"] == key)) for r in selected]
+            feature[name + "_outside"] = sum(f["outside_range"] is True for r, f in diagnosed)
+            feature[name + "_extreme"] = sum(f["extreme"] for r, f in diagnosed)
+            feature[name + "_unknown"] = sum(f["outside_range"] is None for r, f in diagnosed)
     modules = []
     for source, label in MODULES.items():
         spec_rows = [s for s in CANONICAL_SIGNALS if s.source == source]
@@ -293,7 +302,11 @@ def build_market_health(adjusted_close, breadth, trading_sessions, data_date, ev
         daily_eval = [e for e in module_events if getattr(e, "daily_evaluation_ready", True) and e.research_status != "REJECTED"]
         evaluations_ok = bool(daily_eval) and all(e.evaluation_status in {"MATCHED", "VALID_NO_SIGNAL"} and e.availability_status == "KNOWN" and e.source_data_date == cutoff for e in daily_eval)
         affected = [r for r in current_signals if r["source"] == source]
+        formal_ledger = validation.loc[validation["source"].eq(source) & validation["event_origin"].eq("PRODUCTION") & validation["signal_date"].astype(str).le(cutoff)] if not validation.empty else validation
+        ledger_count = len(formal_ledger)
+        ledger_state = "OBSERVED_FORMAL" if ledger_count else "NO_FORMAL_IN_LEDGER" if eligible else "NOT_FORMAL_ENABLED"
         modules.append(dict(source=source, module=label, registry_variants=len(spec_rows), formal_variants=int(eligible), daily_variants=int(daily),
+                            production_ledger_count=ledger_count, production_ledger_state=ledger_state,
                             data_status="NOT_ACTIVATED" if not daily else "OBSERVED" if evaluations_ok else "UNKNOWN",
                             current_matched_variants=len(affected), caution_variants=sum(r["status"] == "CAUTION" for r in affected),
                             unknown_variants=sum(r["status"] == "UNKNOWN" or r["coverage"] != "COMPLETE" for r in affected)))
@@ -329,6 +342,9 @@ def email_health_lines(health: dict) -> list[str]:
             f"{r['label']} {r['value']:.2%} ({r['fixed_band']})" if r["value"] is not None else f"{r['label']} UNKNOWN"
             for r in health["market_features"]
         ))
+    for r in health["market_features"]:
+        if r["extreme"] or r.get("formal_outside", 0) or r.get("research_outside", 0):
+            lines.append(f"異常影響範圍｜{r['label']}：正式/研究範圍外 {r.get('formal_outside', 0)}/{r.get('research_outside', 0)}；極端尾端 {r.get('formal_extreme', 0)}/{r.get('research_extreme', 0)}；未能比較 {r.get('formal_unknown', 0)}/{r.get('research_unknown', 0)}（各自觸發日變體，可重疊）")
     for label, eligible in (("正式資格", True), ("研究（不計票）", False)):
         affected = [r for r in health.get("current_signals", []) if r["formal_vote_eligible"] == eligible and (r["status"] != "NO_RANGE_ALERT" or r["coverage"] != "COMPLETE")]
         lines.append(f"{label}｜今日/下一目標日觸發日證據：{len(affected)} 變體需保守解讀或資料不足（非票數）")
@@ -336,6 +352,8 @@ def email_health_lines(health: dict) -> list[str]:
             lines.append(f"{row['signal_date']}→{row['target_date']}｜{row['signal_id']}｜{row['status']}/{row['coverage']}｜{row['reasons']}")
     if health.get("modules"):
         lines.append("模組資料：" + "；".join(f"{r['module']} {r['data_status']}" for r in health["modules"]))
+    if health.get("modules"):
+        lines.append("實際正式 ledger（PRODUCTION，含未成熟）：" + "；".join(f"{r['module']} {r.get('production_ledger_count', '—')}筆／{r.get('production_ledger_state', 'UNKNOWN')}" for r in health["modules"]))
     lines.append("警示不等於模型失效、方向反轉或部位建議；正式票不變。")
     return lines
 
