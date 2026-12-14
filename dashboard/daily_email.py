@@ -200,20 +200,65 @@ def _formal_records(historical: pd.DataFrame, data_date: str) -> pd.DataFrame:
     return valid
 
 
-def _table_html(headers: list[str], rows: list[list[str]]) -> str:
-    th = "".join(f"<th>{html.escape(value)}</th>" for value in headers)
+# Presentation-only palette; direction, eligibility, and outcomes are distinct.
+_EMAIL_PALETTE = {
+    "normal": ("#17302f", "#ffffff"),
+    "header": ("#17302f", "#eef4f2"),
+    "bull": ("#176c60", "#e8f3ed"),
+    "bear": ("#9f2822", "#fff0ee"),
+    "research": ("#405b70", "#edf3f7"),
+    "unknown": ("#59636e", "#eef1f4"),
+    "warning": ("#925000", "#fff4df"),
+}
+
+
+def _signal_tone(eligible: bool, direction: str) -> str:
+    if not eligible:
+        return "research"
+    return {"偏多": "bull", "偏空": "bear"}.get(direction, "unknown")
+
+
+def _outcome_tone(outcome: str) -> str:
+    return {"HIT": "bull", "MISS": "bear"}.get(outcome, "unknown")
+
+
+def _table_html(headers: list[str], rows: list[list[str]], tones=None) -> str:
+    def cell(value, tone="normal", header=False):
+        fg, bg = _EMAIL_PALETTE[tone]
+        tag = "th" if header else "td"
+        return (f"<{tag} style='padding:8px 6px;border:1px solid #dce4e2;"
+                f"color:{fg};background-color:{bg};text-align:left;vertical-align:top;"
+                "overflow-wrap:anywhere;word-break:break-word'>"
+                + html.escape(str(value)) + f"</{tag}>")
+    th = "".join(cell(value, "header", True) for value in headers)
     body = "".join(
-        "<tr>" + "".join(f"<td>{html.escape(str(value))}</td>" for value in row) + "</tr>"
-        for row in rows
+        "<tr>" + "".join(cell(value, tones[i][j] if tones is not None else "normal")
+                         for j, value in enumerate(row)) + "</tr>"
+        for i, row in enumerate(rows)
     )
     return (
-        "<div style='overflow-x:auto'><table style='border-collapse:collapse;width:100%;font-size:13px'>"
-        f"<thead><tr style='background:#eef4f2'>{th}</tr></thead><tbody>{body}</tbody></table></div>"
+        "<table width='100%' cellpadding='0' cellspacing='0' "
+        "style='border-collapse:collapse;width:100%;font-size:13px;line-height:1.45'>"
+        f"<thead><tr>{th}</tr></thead><tbody>{body}</tbody></table>"
     )
 
 
 def _html_paragraph(value: str) -> str:
     return "<p style='margin:6px 0;white-space:pre-line'>" + html.escape(value) + "</p>"
+
+
+def _html_callout(value: str, tone="normal") -> str:
+    fg, bg = _EMAIL_PALETTE[tone]
+    return (f"<p style='margin:10px 0 6px;padding:10px 12px;color:{fg};"
+            f"background-color:{bg};border:1px solid #dce4e2;border-radius:6px;"
+            "font-weight:600;white-space:pre-line'>"
+            + html.escape(value) + "</p>")
+
+
+def _html_section(title: str) -> str:
+    return ("<h3 style='margin:24px 0 12px;padding:10px 12px;"
+            "background-color:#eef4f2;color:#17302f;border-left:4px solid #176c60;"
+            "font-size:17px'>" + html.escape(title) + "</h3>")
 
 
 def _market_health_html(health: dict) -> str:
@@ -502,13 +547,17 @@ def build_vnext_report(
         section4.extend(email_performance_lines(market_health))
 
     lines = [subject, "① 今日市場結論", *section1, "", "② 今日 → 未來（當日新觸發訊號）"]
-    html_parts = [f"<h2>{html.escape(subject)}</h2>", "<h3>① 今日市場結論</h3>"]
+    html_parts = [f"<h2 style='color:#17302f;font-size:21px'>{html.escape(subject)}</h2>", _html_section("① 今日市場結論")]
     # Plain text retains the full existing monitor; HTML uses compact tables instead.
     html_section1 = section1[:-len(email_health_lines(market_health))] if market_health is not None else section1
-    html_parts.extend(_html_paragraph(line) for line in html_section1)
+    html_parts.extend(_html_callout(line, "warning") if line.startswith("⚠️") else _html_paragraph(line) for line in html_section1)
+    if projection_available and production_bull is not None and production_bear is not None:
+        html_parts.append(_table_html(["正式多票", "正式空票", "正式淨票"],
+                                     [[str(bull), str(bear), f"{bull-bear:+d}"]],
+                                     [["bull", "bear", "bull" if bull > bear else "bear" if bear > bull else "normal"]]))
     if market_health is not None:
         html_parts.append(_market_health_html(market_health))
-    html_parts.append("<h3>② 今日 → 未來（當日新觸發訊號）</h3>")
+    html_parts.append(_html_section("② 今日 → 未來（當日新觸發訊號）"))
     if section2_note:
         lines.append(section2_note)
         html_parts.append(_html_paragraph(section2_note))
@@ -520,7 +569,8 @@ def build_vnext_report(
         direction = next(iter(directions)) if len(directions) == 1 else "方向分歧"
         header = f"{name}｜{direction}｜{_clean_text(first.get('research_status'))}"
         lines.extend([header, _raw_definition(first)])
-        html_parts.append(_html_paragraph(header))
+        group_eligible = all(bool(r.get("formal_vote_eligible")) for r in records)
+        html_parts.append(_html_callout(header, _signal_tone(group_eligible, direction)))
         html_parts.extend(_html_paragraph(part) for part in _raw_definition(first).splitlines())
         table_rows = []
         for record in records:
@@ -536,11 +586,12 @@ def build_vnext_report(
         lines.append("")
 
     lines.extend(["③ 過去 → 下一交易日", f"下一交易日：{_short_date(target_date)}", target_summary])
-    html_parts.append("<h3>③ 過去 → 下一交易日</h3>")
+    html_parts.append(_html_section("③ 過去 → 下一交易日"))
     html_parts.extend(_html_paragraph(line) for line in [f"下一交易日：{_short_date(target_date)}", target_summary])
     target_headers = ["Signal Date／訊號名稱／Horizon", "原始條件與當次數值", "Mean", "Median", "Relative Mean", "判斷"]
     lines.extend(["｜".join(target_headers), *["｜".join(row) for row in target_rows]])
-    html_parts.append(_table_html(target_headers, target_rows))
+    target_tones = [["normal"] * 5 + [_signal_tone(bool(r.get("formal_vote_eligible")), _canonical_direction(r))] for r in target_records]
+    html_parts.append(_table_html(target_headers, target_rows, target_tones))
     if definition_notes:
         lines.append("原始定義：")
         html_parts.append(_html_paragraph("原始定義："))
@@ -550,19 +601,20 @@ def build_vnext_report(
     if next_view.get("status") == "LEDGER_INCOMPLETE":
         warning = "LEDGER_INCOMPLETE：歷史 ledger 未涵蓋全部 canonical horizons；不以缺失推論無訊號。"
         lines.append(warning)
-        html_parts.append(_html_paragraph(warning))
+        html_parts.append(_html_callout(warning, "warning"))
 
     lines.extend(["", "④ 過去結果驗證", *section4])
-    html_parts.append("<h3>④ 過去結果驗證</h3>")
+    html_parts.append(_html_section("④ 過去結果驗證"))
     html_parts.extend(_html_paragraph(line) for line in section4)
     due_headers = ["到期訊號", "方向／實際報酬", "HIT／MISS／FLAT", "來源"]
     if due_rows:
         lines.extend(["｜".join(due_headers), *["｜".join(row) for row in due_rows]])
-        html_parts.append(_table_html(due_headers, due_rows))
+        due_tones = [["normal", "normal", _outcome_tone(row[2]), "unknown" if row[3] == "BACKFILL" else "normal"] for row in due_rows]
+        html_parts.append(_table_html(due_headers, due_rows, due_tones))
     elif due_unavailable:
         unavailable = f"資料日到期但無有效報酬：{due_unavailable} 筆 DATA_UNAVAILABLE（不計為失敗或零報酬）。"
         lines.append(unavailable)
-        html_parts.append(_html_paragraph(unavailable))
+        html_parts.append(_html_callout(unavailable, "unknown"))
     lines.extend([
         "",
         f"試算表：{spreadsheet_url or '—'}",
