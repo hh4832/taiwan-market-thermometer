@@ -43,3 +43,22 @@ html{color-scheme:light}body{background:var(--bg);color:var(--text);font-size:15
 .empty{background:#ffffff;border-color:var(--line2)}
 .calendar-card,.signal-card,.history-card,.evidence-card,.date-block,.portal-card,.provenance,.health-contract{border-radius:8px}
 .signal-card[open],.history-card[open],.calendar-card[open],.evidence-card[open]{border-color:#9bbab2}
+
+.status-orb,.status-orb.ok,.traffic-dot.retained,.traffic-dot.retest{box-shadow:none}
+.traffic-dot.retest{background:#59636e}
+.traffic:has(.retest),.traffic-summary button:has(.retest),.chip.neutral,.chip.unavailable{background:#eef1f4;color:#59636e;border-color:var(--line)}
+.traffic-summary button.selected{outline:2px solid var(--teal);outline-offset:-2px}
+.health-link{color:var(--teal);font-size:14px}
+.header-state:has(.ok) strong{color:var(--text)}
+.signal-card,.history-card,.evidence-card,.calendar-card,.portal-card,.health-contract,.formula-grid>div,.origin-split>div{background:var(--panel);min-width:0;overflow-wrap:anywhere}
+.vote-row{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.calendar-grid{padding:12px}
+.calendar-card summary{display:block;padding:12px}
+.calendar-card p{padding:0 12px 12px}
+.count-strip span,.meta span,.chip,.kicker,.target-title small,.traffic small,.history-card small,.signal-card small,.evidence-id small{font-size:12px}
+@media(max-width:640px){
+ .bottom-nav button{min-width:0;padding:0;letter-spacing:0}
+ .signal-card summary,.history-card summary,.evidence-card summary{flex-wrap:wrap}
+ .chip{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+ .view,.date-block,.target-panel,.target-title,.meta,.count-strip>div{min-width:0;overflow-wrap:anywhere}
+}
