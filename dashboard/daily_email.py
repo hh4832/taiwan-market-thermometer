@@ -216,6 +216,111 @@ def _html_paragraph(value: str) -> str:
     return "<p style='margin:6px 0;white-space:pre-line'>" + html.escape(value) + "</p>"
 
 
+def _market_health_html(health: dict) -> str:
+    """Gmail-compatible inline styles; same projection as the plain-text report."""
+    esc = lambda value: html.escape(str(value))
+    palette = {
+        "outside": ("#9f2822", "#fff0ee"),
+        "extreme": ("#925000", "#fff4df"),
+        "unknown": ("#59636e", "#eef1f4"),
+        "normal": ("#17302f", "#ffffff"),
+    }
+
+    def cell(value, tone="normal", header=False):
+        fg, bg = palette[tone]
+        tag = "th" if header else "td"
+        return (f"<{tag} style='padding:8px 6px;border:1px solid #dce4e2;"
+                f"color:{fg};background-color:{bg};text-align:left;vertical-align:top;"
+                "overflow-wrap:anywhere;word-break:break-word'>"
+                + esc(value) + f"</{tag}>")
+
+    def table(headers, rows):
+        return ("<table width='100%' cellpadding='0' cellspacing='0' "
+                "style='width:100%;border-collapse:collapse;font-size:12px;line-height:1.45'>"
+                "<thead><tr>" + "".join(cell(x, "unknown", True) for x in headers)
+                + "</tr></thead><tbody>"
+                + "".join("<tr>" + "".join(cell(value, tone) for value, tone in row)
+                          + "</tr>" for row in rows) + "</tbody></table>")
+
+    def count_pair(row, key):
+        return f"{row.get('formal_' + key, '—')}/{row.get('research_' + key, '—')}"
+
+    features = health.get("market_features", [])
+    if not features:
+        return "".join(_html_paragraph(line) for line in email_health_lines(health))
+
+    parts = [
+        "<h4 style='margin:16px 0 6px'>市場健康監控（唯讀）</h4>",
+        _html_paragraph(f"市場 {health.get('market_state', 'UNKNOWN')}｜資料/參考 {health.get('status', 'UNKNOWN')}｜固定2015–2025"),
+        "<p style='font-size:12px;margin:6px 0'>"
+        "<b style='color:#9f2822'>紅：訊號範圍外</b>　"
+        "<b style='color:#925000'>橘：市場極端</b>　"
+        "<b style='color:#59636e'>灰：資料不足</b></p>",
+    ]
+    rows = []
+    for r in features:
+        value = r.get("value")
+        band = r.get("fixed_band", "UNKNOWN")
+        tone = "unknown" if value is None else "extreme" if r.get("extreme") else "normal"
+        status = "資料不足" if value is None else "極端" if r.get("extreme") else "非極端"
+        rows.append([
+            (r["label"], tone),
+            (f"{value:.2%}" if value is not None else "—", tone),
+            (f"{band}｜{status}", tone),
+        ])
+    parts.append(table(["市場面向", "今日數值", "固定歷史區間"], rows))
+    parts.append("<h4 style='margin:14px 0 6px'>異常影響範圍</h4>")
+    parts.append(_html_paragraph("今日新觸發及下一目標日證據，按各自觸發日比較；正式資格/研究變體數可重疊，不是票數或因果影響。"))
+    impact = []
+    for r in features:
+        outside = bool(r.get("formal_outside") or r.get("research_outside"))
+        extreme = bool(r.get("formal_extreme") or r.get("research_extreme"))
+        unknown = bool(r.get("formal_unknown") or r.get("research_unknown"))
+        impact.append([
+            (r["label"], "outside" if outside else "extreme" if extreme else "unknown" if unknown else "normal"),
+            (count_pair(r, "outside"), "outside" if outside else "normal"),
+            (count_pair(r, "extreme"), "extreme" if extreme else "normal"),
+            (count_pair(r, "unknown"), "unknown" if unknown else "normal"),
+        ])
+    parts.append(table(["觸發日面向", "範圍外 正/研", "極端 正/研", "未能比較 正/研"], impact))
+    for label, eligible in (("正式資格", True), ("研究（不計票）", False)):
+        affected = [r for r in health.get("current_signals", [])
+                    if r["formal_vote_eligible"] == eligible
+                    and (r["status"] != "NO_RANGE_ALERT" or r["coverage"] != "COMPLETE")]
+        parts.append(_html_paragraph(f"{label}｜{len(affected)} 變體需保守解讀或資料不足（非票數）"))
+        for r in affected:
+            parts.append("<p style='margin:9px 0 3px;font-weight:bold'>"
+                         + esc(f"{r['signal_date']}→{r['target_date']}｜{r['signal_id']}｜{r['status']}/{r['coverage']}") + "</p>")
+            if r.get("coverage") == "NO_EXACT_REFERENCE":
+                parts.append(_html_paragraph("缺少相同研究變體／版本的固定參考"))
+            details = []
+            for f in r.get("features", []):
+                outside = f.get("outside_range")
+                extreme = f.get("extreme")
+                missing = f.get("value") is None
+                if not (outside or extreme or outside is None or missing):
+                    continue
+                labels = []
+                if outside:
+                    labels.append("範圍外")
+                if extreme:
+                    labels.append("極端")
+                if outside is None or missing:
+                    labels.append("未能比較")
+                if f.get("tail_nonoverlap") is not None:
+                    labels.append(f"尾端非重疊 {f['tail_nonoverlap']} 筆")
+                tone = "outside" if outside else "extreme" if extreme else "unknown"
+                details.append([(f["label"], tone), ("／".join(labels), tone)])
+            if details:
+                parts.append(table(["異常面向", "觸發日判讀"], details))
+            else:
+                parts.append(_html_paragraph(r["reasons"]))
+    for line in email_health_lines(health):
+        if line.startswith(("模組資料：", "實際正式 ledger", "警示不等於")):
+            parts.append(_html_paragraph(line))
+    return "".join(parts)
+
+
 def build_vnext_report(
     events: tuple[SignalEvent, ...],
     calendar: pd.DataFrame,
@@ -400,7 +505,11 @@ def build_vnext_report(
 
     lines = [subject, "① 今日市場結論", *section1, "", "② 今日 → 未來（當日新觸發訊號）"]
     html_parts = [f"<h2>{html.escape(subject)}</h2>", "<h3>① 今日市場結論</h3>"]
-    html_parts.extend(_html_paragraph(line) for line in section1)
+    # Plain text retains the full existing monitor; HTML uses compact tables instead.
+    html_section1 = section1[:-len(email_health_lines(market_health))] if market_health is not None else section1
+    html_parts.extend(_html_paragraph(line) for line in html_section1)
+    if market_health is not None:
+        html_parts.append(_market_health_html(market_health))
     html_parts.append("<h3>② 今日 → 未來（當日新觸發訊號）</h3>")
     if section2_note:
         lines.append(section2_note)

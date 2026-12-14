@@ -163,3 +163,31 @@ def test_email_health_append_only_and_unknown_explicit():
     for line in email_health_lines(health)+email_performance_lines(health):
         new=new.replace(line+"\n","")
     assert old==new
+
+
+def test_html_monitor_distinguishes_market_and_signal_warnings():
+    from dashboard.daily_email import _market_health_html
+    from dashboard.market_health import feature_rows
+    refs = load_reference()
+    values = dict(return20=-.206009, return5=-.118628, bias20=-.135999,
+                  rv20=.016104, er20=.766773, up_ratio=None)
+    market = feature_rows(values)
+    for row in market:
+        row.update(formal_outside=0, research_outside=0, formal_extreme=0,
+                   research_extreme=0, formal_unknown=0, research_unknown=0)
+    market[0]["formal_outside"] = 1
+    market[0]["formal_extreme"] = 1
+    health = unknown_health("2026-11-06", "test")
+    health.update(market_features=market, market_state="EXTREME", status="PARTIAL")
+    stamp = pd.Timestamp("2026-11-06")
+    diag = diagnose_event(event(), pd.DataFrame([values], index=[stamp]), refs, SPECS)
+    health["current_signals"] = [diag]
+    rendered = _market_health_html(health)
+    assert all(row["label"] in rendered for row in market)
+    assert "範圍外 正/研" in rendered and "極端 正/研" in rendered
+    assert "未能比較 正/研" in rendered and "各自觸發日" in rendered
+    assert all(color in rendered for color in ("#9f2822", "#925000", "#59636e"))
+    assert "尾端非重疊 3 筆" in rendered
+    assert "正式票不變" in rendered and "資料不足" in rendered
+    health["current_signals"][0]["signal_id"] = "<unsafe>"
+    assert "&lt;unsafe&gt;" in _market_health_html(health)
