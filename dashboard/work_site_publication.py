@@ -14,6 +14,7 @@ import numpy as np
 import pandas as pd
 
 from .dashboard_source import CURRENT_RUN_DIR, load_current_run_artifacts
+from .market_health import valid_health_payload
 from .forecast_calendar import build_evidence_calendar
 from .forecast_presentation import build_forecast_presentation
 from .research_registry import CANONICAL_SIGNALS
@@ -162,6 +163,8 @@ def build_work_site_payload(
         },
         **presentation,
     }
+    if source.market_health is not None:
+        payload['market_health'] = _json_safe(source.market_health)
     validate_work_site_payload(payload)
     return payload
 
@@ -243,6 +246,8 @@ def validate_work_site_payload(payload: dict[str, Any]) -> None:
         post_close = payload["post_close_forward_signals"]
         if post_close.get("status") not in {"SIGNALS_PRESENT", "VALID_NO_SIGNAL"}:
             raise PublicationError("post-close forward status is invalid")
+    if "market_health" in payload and not valid_health_payload(payload["market_health"], str(payload["provenance"]["data_date"])):
+        raise ValueError("invalid market health payload")
     encoded = json.dumps(payload, ensure_ascii=False, allow_nan=False)
     decoded = json.loads(encoded)
     if decoded != payload:

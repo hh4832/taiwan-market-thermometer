@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { MarketHealthMonitor, type MarketHealth } from "./market-health";
 
-type Page = "overview" | "forecast" | "history" | "research" | "system";
+type Page = "overview" | "forecast" | "history" | "research" | "system" | "health";
 type Scalar = string | number | boolean | null;
 type Row = Record<string, Scalar>;
 type Group = { signal_date?: string; economic_signal_id?: string; signal_identity?: string; source?: string; research_status?: string; production_eligible?: boolean; horizons?: Row[]; constituent_variants?: Row[] };
@@ -49,6 +50,7 @@ type Payload = {
   current_day_validation?: DateView;
   post_close_forward_signals?: DateView;
   signal_identity?: Row[];
+  market_health?: MarketHealth | null;
 };
 
 const NAV: { id: Page; label: string; short: string }[] = [
@@ -56,6 +58,7 @@ const NAV: { id: Page; label: string; short: string }[] = [
   { id: "forecast", label: "Forecast", short: "Forecast" },
   { id: "history", label: "Validation", short: "History" },
   { id: "research", label: "Research Evidence", short: "Research" },
+  { id: "health", label: "Market Health", short: "Health" },
   { id: "system", label: "System Health", short: "System" },
 ];
 
@@ -124,7 +127,7 @@ function PostCloseSection({ payload, compact = false }: { payload: Payload; comp
 }
 
 function Overview({ payload, setPage }: { payload: Payload; setPage: (page: Page) => void }) {
-  return <div className="view"><div className="title-row"><div><span className="kicker">OVERVIEW / FORECAST-CENTRIC MONITOR</span><h1>最新研究狀態</h1><p>GitHub 定義研究與計算；Work 只呈現 production publication。</p></div><Chip tone="production">{value(payload.provenance.evaluation_result)}</Chip></div><Provenance payload={payload} /><ForecastSection payload={payload} compact /><ValidationSection payload={payload} compact /><PostCloseSection payload={payload} compact /><div className="two-col"><button className="portal-card" onClick={() => setPage("forecast")}><span className="kicker">FULL FORECAST VIEW</span><h3>展開全部訊號</h3><p>依 target date、economic signal 與 horizon 查看。</p><b>開啟 Forecast →</b></button><button className="portal-card" onClick={() => setPage("research")}><span className="kicker">CANONICAL REGISTRY</span><h3>Research Evidence</h3><p>{payload.research_evidence.length} 個研究定義；Evidence A 不等於正式啟用。</p><b>檢視證據 →</b></button></div><section className="contract"><span className="kicker">READING CONTRACT</span><div><p><b>Matched ≠ Production</b><br />是否命中、能否正式計票、事後 Outcome 是三個不同狀態。</p><p><b>VALID_NO_SIGNAL ≠ DATA_UNAVAILABLE</b><br />前者資料有效但未命中；後者不能判讀。</p><p><b>票數不是機率</b><br />FDR 與歷史勝率都不是本次命中機率。</p></div></section></div>;
+  return <div className="view"><div className="title-row"><div><span className="kicker">OVERVIEW / FORECAST-CENTRIC MONITOR</span><h1>最新研究狀態</h1><p>GitHub 定義研究與計算；Work 只呈現 production publication。</p></div><Chip tone="production">{value(payload.provenance.evaluation_result)}</Chip></div><Provenance payload={payload} /><MarketHealthMonitor health={payload.market_health} asOf={value(payload.provenance.data_date)} compact onOpen={() => setPage("health")} /><ForecastSection payload={payload} compact /><ValidationSection payload={payload} compact /><PostCloseSection payload={payload} compact /><div className="two-col"><button className="portal-card" onClick={() => setPage("forecast")}><span className="kicker">FULL FORECAST VIEW</span><h3>展開全部訊號</h3><p>依 target date、economic signal 與 horizon 查看。</p><b>開啟 Forecast →</b></button><button className="portal-card" onClick={() => setPage("research")}><span className="kicker">CANONICAL REGISTRY</span><h3>Research Evidence</h3><p>{payload.research_evidence.length} 個研究定義；Evidence A 不等於正式啟用。</p><b>檢視證據 →</b></button></div><section className="contract"><span className="kicker">READING CONTRACT</span><div><p><b>Matched ≠ Production</b><br />是否命中、能否正式計票、事後 Outcome 是三個不同狀態。</p><p><b>VALID_NO_SIGNAL ≠ DATA_UNAVAILABLE</b><br />前者資料有效但未命中；後者不能判讀。</p><p><b>票數不是機率</b><br />FDR 與歷史勝率都不是本次命中機率。</p></div></section></div>;
 }
 
 function Forecast({ payload }: { payload: Payload }) { return <div className="view"><div className="title-row"><div><span className="kicker">FORECAST / SIGNAL LEDGER</span><h1>預測日期視角</h1><p>同一 economic signal 的多個 horizon 以群組呈現，但每筆 event 仍各自保留。</p></div><Chip tone="active">SCHEMA {payload.schema_version}</Chip></div><ForecastSection payload={payload} /><PostCloseSection payload={payload} /></div>; }
@@ -157,5 +160,5 @@ function Unavailable({ message }: { message: string }) { return <div className="
 export default function Home() {
   const [page, setPage] = useState<Page>("overview"), [payload, setPayload] = useState<Payload | null>(null), [error, setError] = useState("正在讀取 GitHub production publication payload…");
   useEffect(() => { fetch("/api/market-data", { cache: "no-store" }).then(async response => { if (!response.ok) throw new Error(`publication endpoint ${response.status}`); return response.json(); }).then(data => { setPayload(data); setError(""); }).catch(reason => setError(reason instanceof Error ? reason.message : "publication payload unavailable")); }, []);
-  return <main><Header page={page} setPage={setPage} payload={payload} /><div className="content">{!payload ? <Unavailable message={error} /> : <>{page === "overview" && <Overview payload={payload} setPage={setPage} />}{page === "forecast" && <Forecast payload={payload} />}{page === "history" && <History payload={payload} />}{page === "research" && <Research payload={payload} />}{page === "system" && <System payload={payload} />}</>}</div><nav className="bottom-nav">{NAV.map(item => <button key={item.id} onClick={() => setPage(item.id)} className={page === item.id ? "active" : ""}><span>{item.id === "overview" ? "⌂" : item.id === "forecast" ? "□" : item.id === "history" ? "✓" : item.id === "research" ? "A" : ">_"}</span>{item.short}</button>)}</nav><footer><span>TAIWAN MARKET THERMOMETER · PRESENTATION LAYER</span><span>Research monitoring only · not investment advice</span></footer></main>;
+  return <main><Header page={page} setPage={setPage} payload={payload} /><div className="content">{!payload ? <Unavailable message={error} /> : <>{page === "overview" && <Overview payload={payload} setPage={setPage} />}{page === "forecast" && <Forecast payload={payload} />}{page === "history" && <History payload={payload} />}{page === "research" && <Research payload={payload} />}{page === "system" && <System payload={payload} />}{page === "health" && <div className="view"><MarketHealthMonitor health={payload.market_health} asOf={value(payload.provenance.data_date)} /></div>}</>}</div><nav className="bottom-nav">{NAV.map(item => <button key={item.id} onClick={() => setPage(item.id)} className={page === item.id ? "active" : ""}><span>{item.id === "overview" ? "⌂" : item.id === "forecast" ? "□" : item.id === "history" ? "✓" : item.id === "research" ? "A" : ">_"}</span>{item.short}</button>)}</nav><footer><span>TAIWAN MARKET THERMOMETER · PRESENTATION LAYER</span><span>Research monitoring only · not investment advice</span></footer></main>;
 }
