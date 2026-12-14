@@ -5,6 +5,11 @@ on:
     branches: [main]
     paths:
       - "dashboard/daily_email.py"
+      - "dashboard/market_health*.py"
+      - "data/reference/phase_e_health*.csv"
+      - "app/**"
+      - "tests/market-health-hit.test.mjs"
+      - "tests/fixtures/market-health-hit-20261214.json"
       - "dashboard/forecast_presentation.py"
       - "tests-python/**"
       - "tests/fixtures/daily-report-2026-11-04/**"
@@ -13,6 +18,11 @@ on:
     branches: [main]
     paths:
       - "dashboard/daily_email.py"
+      - "dashboard/market_health*.py"
+      - "data/reference/phase_e_health*.csv"
+      - "app/**"
+      - "tests/market-health-hit.test.mjs"
+      - "tests/fixtures/market-health-hit-20261214.json"
       - "dashboard/forecast_presentation.py"
       - "tests-python/**"
       - "tests/fixtures/daily-report-2026-11-04/**"
@@ -42,3 +52,24 @@ jobs:
 
       - name: Run complete regression suite
         run: python -m pytest tests-python -q
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Verify legacy HIT replay against frozen actual run
+        run: node --test tests/market-health-hit.test.mjs
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install locked frontend dependencies
+        run: npm run install:ci
+      - name: Frontend build and rendering tests
+        run: npm test
