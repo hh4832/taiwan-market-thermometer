@@ -12,6 +12,7 @@ from typing import Mapping
 import pandas as pd
 
 from dashboard.data_service import load_live_0050_prices, load_live_breadth, load_live_futures
+from dashboard.market_health import safe_market_health, email_health_lines, email_performance_lines
 from dashboard.canonical_pipeline import build_canonical_events
 from dashboard.forecast_calendar import build_forecast_calendar
 from dashboard.forecast_presentation import build_forecast_presentation
@@ -235,6 +236,7 @@ def build_vnext_report(
     previous_events: tuple[SignalEvent, ...] = (),
     spreadsheet_url: str = "",
     sheet_write_note: str = "",
+    market_health: dict | None = None,
 ) -> tuple[str, str, str]:
     """Render the four-section email from canonical presentation projections."""
     if pipeline_status != "SUCCESS":
@@ -308,6 +310,9 @@ def build_vnext_report(
         section1.append("⚠️ " + "；".join(dict.fromkeys(alerts)))
     if next_view.get("status") == "LEDGER_INCOMPLETE":
         section1.append("⚠️ LEDGER_INCOMPLETE：目標日歷史 ledger 不完整，缺項不可視為沒有訊號。")
+
+    if market_health is not None:
+        section1.extend(email_health_lines(market_health))
 
     section2_groups = []
     for group in post_close.get("signal_groups", []):
@@ -389,6 +394,9 @@ def build_vnext_report(
         f"最近 20 筆方向命中率：{recent_hits}/{len(recent20)}（HIT/N）；全部：{hit_n}/{valid_n}（HIT/N）。",
         f"驗證涵蓋目標日期：{coverage}；BACKFILL 與 PRODUCTION 已分列。",
     ]
+
+    if market_health is not None:
+        section4.extend(email_performance_lines(market_health))
 
     lines = [subject, "① 今日市場結論", *section1, "", "② 今日 → 未來（當日新觸發訊號）"]
     html_parts = [f"<h2>{html.escape(subject)}</h2>", "<h3>① 今日市場結論</h3>"]
@@ -611,13 +619,16 @@ def run(send_test: bool = False) -> int:
                 pd.Timestamp(options.index[-1]).date(), data_date,
             )
             options = None
+        sessions = extend_future_sessions(adjusted_close.index)
         events = build_canonical_events(
-            breadth, futures, spot, extend_future_sessions(adjusted_close.index), now,
+            breadth, futures, spot, sessions, now,
             options=options,
         )
+        health = safe_market_health(adjusted_close, breadth, sessions, data_date, events, events, pd.DataFrame())
         subject, plain, html_body = build_vnext_report(
             events, build_forecast_calendar(events), data_date,
             f"local_{now:%Y%m%dT%H%M%S}", "local", "SUCCESS",
+            adjusted_close=adjusted_close, trading_sessions=sessions, market_health=health,
         )
         send_gmail(settings, subject, plain, html_body)
         logging.info("Daily vNext report sent; data_date=%s", data_date)

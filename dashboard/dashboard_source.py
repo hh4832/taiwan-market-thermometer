@@ -14,6 +14,8 @@ from typing import Callable
 
 import pandas as pd
 
+from .market_health import safe_market_health, unknown_health, valid_health_payload
+
 from .canonical_pipeline import build_canonical_events, canonical_metrics
 from .data_service import load_breadth_snapshot
 from .forecast_calendar import TARGET_CALENDAR_COLUMNS, aggregate_events_by_target_date, build_forecast_calendar
@@ -71,6 +73,7 @@ class DashboardSource:
     target_calendar: pd.DataFrame = field(default_factory=lambda: pd.DataFrame(columns=TARGET_CALENDAR_COLUMNS))
     historical_validation: pd.DataFrame = field(default_factory=empty_historical_validation)
     historical_validation_status: str = "AVAILABLE"
+    market_health: dict | None = None
 
 
 def current_git_commit() -> str:
@@ -117,6 +120,7 @@ def write_current_run_artifacts(
     run_mode: str = "preview",
     evaluation_result: str | None = None,
     ledger_events: tuple[SignalEvent, ...] | None = None,
+    market_health: dict | None = None,
 ) -> Path:
     """Atomically publish one internally consistent dashboard run."""
     if pipeline_status != "SUCCESS":
@@ -139,6 +143,14 @@ def write_current_run_artifacts(
         target_calendar.to_csv(temporary / "target_date_calendar.csv", index=False)
         validation_table.to_csv(temporary / "historical_validation.csv", index=False)
         checksums = {name: _sha256(temporary / name) for name in ARTIFACT_FILES}
+        if market_health is not None:
+            monitor = market_health if valid_health_payload(market_health, actual_data_date) else unknown_health(actual_data_date, "監控內容或日期無效")
+            try:
+                encoded_monitor = json.dumps(monitor, ensure_ascii=False, indent=2, allow_nan=False)
+            except (TypeError, ValueError):
+                encoded_monitor = json.dumps(unknown_health(actual_data_date, "監控內容無法序列化"), ensure_ascii=False, allow_nan=False)
+            (temporary / "market_health.json").write_text(encoded_monitor, encoding="utf-8")
+            checksums["market_health.json"] = _sha256(temporary / "market_health.json")
         if evaluation_result is None:
             evaluation_result = production_evaluation(events).result
         manifest = {
@@ -204,6 +216,18 @@ def load_current_run_artifacts(
             raise FileNotFoundError(f"current-run artifact missing: {path}")
         if checksums.get(name) != _sha256(path):
             raise ValueError(f"current-run artifact checksum mismatch: {name}")
+    health = None
+    health_path = folder / "market_health.json"
+    if health_path.exists() or "market_health.json" in checksums:
+        try:
+            if checksums.get("market_health.json") != _sha256(health_path):
+                raise ValueError("checksum mismatch")
+            candidate = json.loads(health_path.read_text(encoding="utf-8"))
+            if not valid_health_payload(candidate, str(manifest["actual_data_date"])):
+                raise ValueError("invalid market health payload")
+            health = candidate
+        except (OSError, ValueError, TypeError):
+            health = unknown_health(str(manifest["actual_data_date"]), "監控 artifact 缺漏、日期或 checksum 無效")
     event_table = pd.read_csv(folder / "signal_events.csv")
     calendar = pd.read_csv(folder / "forecast_calendar.csv")
     summary = pd.read_csv(folder / "latest_signal_summary.csv")
@@ -242,6 +266,7 @@ def load_current_run_artifacts(
         ledger_events=ledger_events, target_calendar=actual_target,
         historical_validation=historical_validation,
         historical_validation_status="AVAILABLE",
+        market_health=health,
     )
 
 
@@ -294,6 +319,7 @@ def calculate_live_source(
         sessions,
         as_of_date=data_date,
     )
+    market_health = safe_market_health(adjusted_close, breadth, sessions, data_date, events, ledger, historical_validation)
     run_id = f"{timestamp.strftime('%Y%m%dT%H%M%S%z')}_streamlit"
     write_current_run_artifacts(
         artifact_dir, events, calendar, run_id=run_id, git_commit=current_git_commit(),
@@ -301,6 +327,7 @@ def calculate_live_source(
         pipeline_status="SUCCESS", run_mode="streamlit_refresh",
         ledger_events=ledger,
         historical_validation=historical_validation,
+        market_health=market_health,
     )
     loaded = load_current_run_artifacts(artifact_dir, timestamp)
     return DashboardSource(**{**loaded.__dict__, "source_type": "LIVE_FINLAB"})

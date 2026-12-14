@@ -13,6 +13,7 @@ from dashboard.conclusion_engine import build_conclusion
 from dashboard.archive_service import archive_run
 from dashboard.canonical_pipeline import build_canonical_events, canonical_metrics
 from dashboard.daily_email import TAIPEI, VERSION, build_vnext_report, configure_logging
+from dashboard.market_health import safe_market_health
 from dashboard.data_service import load_live_0050_prices, load_live_breadth, load_live_futures
 from dashboard.dashboard_source import CURRENT_RUN_DIR, write_current_run_artifacts
 from dashboard.email_service import EmailSettings, send_gmail, simple_html
@@ -259,6 +260,7 @@ def run() -> int:
             sessions,
             as_of_date=data_date,
         )
+        market_health = safe_market_health(adjusted_close, breadth, sessions, data_date, events, ledger, historical_validation)
         manifest.historical_validation_row_count = len(historical_validation)
         manifest.stage_status["historical_validation"] = "SUCCESS"
         maturity_counts = historical_validation["maturity"].value_counts()
@@ -348,6 +350,7 @@ def run() -> int:
                 calculated_at=now.isoformat(), actual_data_date=data_date,
                 pipeline_status="SUCCESS", run_mode="cloud_daily",
                 historical_validation=historical_validation,
+                market_health=market_health,
             )
         except Exception:
             manifest.stage_status["sheet_write"] = "FAILED"
@@ -412,6 +415,7 @@ def run() -> int:
                 previous_events=previous_current_events,
                 spreadsheet_url=getattr(signal_sheet.spreadsheet, "url", ""),
                 sheet_write_note=sheet_note,
+                market_health=market_health,
             )
 
             def send_optional_report() -> None:

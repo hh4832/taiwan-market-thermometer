@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./market-health.css";
 
 export const metadata: Metadata = {
   title: "QUANT RESEARCH DESK｜臺股市場溫度計",
