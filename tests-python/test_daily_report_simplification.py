@@ -268,3 +268,32 @@ def test_publication_failure_is_marked_in_report_body():
         historical_validation=_historical,
     )
     assert "⚠️ Publication Status=FAILED" in report
+
+
+def test_unified_email_theme_uses_explicit_semantic_tones():
+    from dashboard.daily_email import _signal_tone, _outcome_tone, _table_html, _html_callout
+    assert _signal_tone(True, "偏多") == "bull"
+    assert _signal_tone(True, "偏空") == "bear"
+    assert _signal_tone(False, "偏多") == "research"
+    assert _signal_tone(False, "相對偏弱") == "research"
+    assert _signal_tone(True, "方向分歧") == "unknown"
+    assert _outcome_tone("HIT") == "bull"
+    assert _outcome_tone("MISS") == "bear"
+    assert all(_outcome_tone(x) == "unknown" for x in ("FLAT", "PENDING", "UNKNOWN"))
+    rendered = _table_html(["判斷"], [["HIT"], ["MISS"], ["FLAT"]], [["bull"], ["bear"], ["unknown"]])
+    assert all(color in rendered for color in ("#e8f3ed", "#fff0ee", "#eef1f4", "#eef4f2"))
+    assert "&lt;unsafe&gt;" in _html_callout("<unsafe>", "research")
+
+
+def test_fixture_html_uses_unified_section_and_research_theme():
+    current, ledger, historical, manifest, context, opens, closes = _fixture_inputs()
+    _, plain, rendered = build_vnext_report(
+        current, build_forecast_calendar(current), manifest["actual_data_date"],
+        manifest["run_id"], manifest["git_commit"], "SUCCESS", target_events=ledger,
+        historical_validation=historical, snapshot=context, adjusted_close=closes,
+    )
+    assert all(title in rendered for title in ("① 今日市場結論", "② 今日 → 未來", "③ 過去 → 下一交易日", "④ 過去結果驗證"))
+    assert rendered.count("border-left:4px solid #176c60") == 4
+    assert "#edf3f7" in rendered
+    assert "相對偏弱" in rendered and "研究／RETEST（不計票）" in rendered
+    assert "正式票：0 多／0 空" in plain
