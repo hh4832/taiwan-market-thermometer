@@ -20,3 +20,26 @@ footer{margin-left:230px;border-top:1px solid var(--line);padding:22px clamp(28p
 .date-block{border:1px solid var(--line);background:linear-gradient(145deg,rgba(14,29,31,.96),rgba(8,19,21,.98));padding:26px;margin-top:16px}.block-head{display:flex;align-items:flex-start;justify-content:space-between;gap:22px;padding-bottom:18px;border-bottom:1px solid var(--line)}.block-head h2{margin:8px 0 6px;font-size:clamp(21px,3vw,29px);font-weight:580}.block-head p{margin:0;color:var(--muted);font-size:12px;line-height:1.65}.count-strip{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--line);margin:18px 0}.count-strip>div{background:#0b1719;padding:15px;display:grid;gap:7px}.count-strip span{color:var(--muted);font:650 9px ui-monospace,monospace;letter-spacing:.08em}.count-strip strong{font:600 24px ui-monospace,monospace}.card-status{display:flex;align-items:flex-end;gap:7px;flex-direction:column}.integrity-warning,.scope-note{border-left:2px solid var(--amber);background:rgba(217,170,98,.07);color:#cfb38b;padding:12px 14px;margin:12px 0;font-size:11px;line-height:1.7}.target-stack{display:grid;gap:12px}.target-panel{border:1px solid var(--line2);background:rgba(7,17,19,.45);padding:18px}.target-title{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin-bottom:13px}.target-title div{display:grid;gap:4px}.target-title small{color:var(--muted);font:650 8px ui-monospace,monospace;letter-spacing:.13em}.target-title strong{font:600 17px ui-monospace,monospace}.target-title>span{color:var(--muted);font:600 10px ui-monospace,monospace}.all-history{margin-top:18px}
 @media(max-width:900px){.count-strip{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:640px){.block-head,.target-title{flex-direction:column;gap:15px;align-items:flex-start}.date-block{padding:19px}.count-strip{grid-template-columns:1fr 1fr}.card-status{align-items:flex-start}}
+
+/* Light reading theme, consistent with the daily HTML report. */
+:root{--bg:#f4f7f6;--panel:#ffffff;--panel2:#eef4f2;--line:#dce4e2;--line2:#c8d6d2;--text:#17302f;--muted:#526664;--teal:#176c60;--cyan:#176879;--amber:#925000;--red:#9f2822;--green:#23745c}
+html{color-scheme:light}body{background:var(--bg);color:var(--text);font-size:15px;line-height:1.55}
+.topbar,.side-nav,.bottom-nav{background:#ffffff;backdrop-filter:none}
+.side-nav button,.side-nav button span,.nav-label,.nav-foot,.nav-foot b,.bottom-nav button,footer{color:var(--muted)}
+.side-nav button:hover,.side-nav button.active{background:#e8f2ef}.side-nav button.active,.bottom-nav button.active{color:var(--teal)}
+.side-nav button{font-size:14px}.bottom-nav button{font-size:10px}
+.header-state strong{color:var(--amber)}
+.provenance,.contract,.definition-panel,.signal-anatomy,.source-priority,.hero-panel,.date-block,.target-panel,.anatomy-grid div,.count-strip>div,.traffic-summary button.selected{background:var(--panel);box-shadow:none}
+.traffic-summary button.selected{background:#e8f2ef}
+.meta strong,.hero-panel p,.aggregate strong,.contract b,.anatomy-grid b,.evidence-id small,.aggregate small{color:var(--text)}
+.meta span,.kicker,.brand small,.header-state small{font-size:11px;letter-spacing:.07em}
+.meta strong{font-size:14px}.title-row p,.contract p,.mechanism p,.portal-card p,.block-head p,.definition-panel p,.source-priority p,.health-contract p,.origin-split p{font-size:14px}
+.calendar-card small,.signal-card small,.history-card small,.evidence-id small{font-size:11px}.chip{font-size:11px;letter-spacing:.02em;border-radius:5px;color:var(--muted);background:#f0f3f2}
+.chip.active,.chip.production{color:#176c60;background:#e8f3ed;border-color:#b6d7cd}
+.chip.bearish,.bear{color:#9f2822}.chip.bearish{background:#fff0ee;border-color:#e4b7b2}
+.chip.unavailable,.integrity-warning,.scope-note{color:#925000;background:#fff4df;border-color:#e0c49a}
+.chip.backfill{color:#526664;background:#eef1f4;border-color:#cdd5dc}
+.aggregate>div{background:#f1f5f3;border-color:var(--line2)}
+.empty{background:#ffffff;border-color:var(--line2)}
+.calendar-card,.signal-card,.history-card,.evidence-card,.date-block,.portal-card,.provenance,.health-contract{border-radius:8px}
+.signal-card[open],.history-card[open],.calendar-card[open],.evidence-card[open]{border-color:#9bbab2}

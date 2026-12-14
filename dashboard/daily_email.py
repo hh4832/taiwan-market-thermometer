@@ -300,19 +300,17 @@ def _market_health_html(health: dict) -> str:
                 missing = f.get("value") is None
                 if not (outside or extreme or outside is None or missing):
                     continue
-                labels = []
-                if outside:
-                    labels.append("範圍外")
-                if extreme:
-                    labels.append("極端")
-                if outside is None or missing:
-                    labels.append("未能比較")
-                if f.get("tail_nonoverlap") is not None:
-                    labels.append(f"尾端非重疊 {f['tail_nonoverlap']} 筆")
-                tone = "outside" if outside else "extreme" if extreme else "unknown"
-                details.append([(f["label"], tone), ("／".join(labels), tone)])
+                market_label = "未知" if missing else f"{f.get('fixed_band', '—')}｜" + ("極端" if extreme else "非極端")
+                range_label = "未能比較" if outside is None or missing else "範圍外" if outside else "範圍內"
+                support = f"尾端非重疊 {f['tail_nonoverlap']} 筆" if f.get("tail_nonoverlap") is not None else "—"
+                details.append([
+                    (f["label"], "normal"),
+                    (market_label, "unknown" if missing else "extreme" if extreme else "normal"),
+                    (range_label, "unknown" if outside is None or missing else "outside" if outside else "normal"),
+                    (support, "normal"),
+                ])
             if details:
-                parts.append(table(["異常面向", "觸發日判讀"], details))
+                parts.append(table(["異常面向", "市場極端", "訊號範圍", "歷史支持"], details))
             else:
                 parts.append(_html_paragraph(r["reasons"]))
     for line in email_health_lines(health):
@@ -581,7 +579,7 @@ def build_vnext_report(
         html_parts.insert(-1, _html_paragraph(f"儀表板：{dashboard_url}"))
     plain = "\n".join(lines)
     html_body = (
-        "<!doctype html><html><body style='font-family:Arial,sans-serif;color:#17302f;max-width:900px;margin:24px auto;line-height:1.6'>"
+        "<!doctype html><html><body style='font-family:Arial,sans-serif;color:#17302f;max-width:900px;margin:24px auto;line-height:1.6;background-color:#ffffff'>"
         + "".join(html_parts) + "</body></html>"
     )
     return subject, plain, html_body

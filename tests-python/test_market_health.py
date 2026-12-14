@@ -191,3 +191,15 @@ def test_html_monitor_distinguishes_market_and_signal_warnings():
     assert "正式票不變" in rendered and "資料不足" in rendered
     health["current_signals"][0]["signal_id"] = "<unsafe>"
     assert "&lt;unsafe&gt;" in _market_health_html(health)
+
+
+def test_html_separates_extreme_from_signal_range():
+    from dashboard.daily_email import _market_health_html
+    from dashboard.market_health import feature_rows
+    h = unknown_health("2026-11-06", "test")
+    h["market_features"] = feature_rows(dict(return20=-.206009))
+    f = pd.DataFrame([dict(return20=-.206009)], index=[pd.Timestamp("2026-11-06")])
+    h["current_signals"] = [diagnose_event(event(), f, load_reference(), SPECS)]
+    rendered = _market_health_html(h)
+    assert "市場極端</th>" in rendered and "訊號範圍</th>" in rendered
+    assert "P0-1｜極端</td>" in rendered and "範圍外</td>" in rendered
