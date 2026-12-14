@@ -16,6 +16,7 @@ import numpy as np
 import pandas as pd
 
 from .research_registry import CANONICAL_SIGNALS
+from .market_health_hit import add_hit_reference, hit_issue, NOTE as HIT_NOTE
 from .signal_engine import matched_visible_events, is_production_vote
 from .signal_presentation import historical_validation_results
 
@@ -310,12 +311,12 @@ def build_market_health(adjusted_close, breadth, trading_sessions, data_date, ev
                             data_status="NOT_ACTIVATED" if not daily else "OBSERVED" if evaluations_ok else "UNKNOWN",
                             current_matched_variants=len(affected), caution_variants=sum(r["status"] == "CAUTION" for r in affected),
                             unknown_variants=sum(r["status"] == "UNKNOWN" or r["coverage"] != "COMPLETE" for r in affected)))
-    return dict(schema_version=1, mode="READ_ONLY_SHADOW", as_of_date=cutoff, reference_period=REFERENCE_PERIOD,
+    return add_hit_reference(dict(schema_version=1, mode="READ_ONLY_SHADOW", as_of_date=cutoff, reference_period=REFERENCE_PERIOD,
                 reference_status=ref_status, reference_sha256=REFERENCE_SHA256, retrospective_since=RETRO_START,
                 status="AVAILABLE" if known == 6 and references else "PARTIAL" if known else "UNKNOWN",
                 market_state=market_state, market_features=market, next_target_date=next_target,
                 current_signals=current_signals, retrospective=retrospective, modules=modules,
-                performance=observed_performance(historical_validation, cutoff, CANONICAL_SIGNALS), notes=NOTES)
+                performance=observed_performance(historical_validation, cutoff, CANONICAL_SIGNALS), notes=list(NOTES)))
 
 
 def unknown_health(data_date: str, reason: str) -> dict:
@@ -343,13 +344,25 @@ def email_health_lines(health: dict) -> list[str]:
             for r in health["market_features"]
         ))
     for r in health["market_features"]:
-        if r["extreme"] or r.get("formal_outside", 0) or r.get("research_outside", 0):
-            lines.append(f"異常影響範圍｜{r['label']}：正式/研究範圍外 {r.get('formal_outside', 0)}/{r.get('research_outside', 0)}；極端尾端 {r.get('formal_extreme', 0)}/{r.get('research_extreme', 0)}；未能比較 {r.get('formal_unknown', 0)}/{r.get('research_unknown', 0)}（各自觸發日變體，可重疊）")
+        def pair(key):
+            return f"{r.get('formal_' + key, 'UNKNOWN')}/{r.get('research_' + key, 'UNKNOWN')}"
+        lines.append(f"異常影響範圍｜{r['label']}（正式/研究）：ALL 範圍外 {pair('outside')}；HIT 範圍外 {pair('hit_outside')}；市場極端 {pair('extreme')}；ALL 未能比較 {pair('unknown')}；HIT 未能比較 {pair('hit_unknown')}（各自觸發日變體，可重疊）")
+    lines.append(HIT_NOTE)
     for label, eligible in (("正式資格", True), ("研究（不計票）", False)):
-        affected = [r for r in health.get("current_signals", []) if r["formal_vote_eligible"] == eligible and (r["status"] != "NO_RANGE_ALERT" or r["coverage"] != "COMPLETE")]
+        affected = [r for r in health.get("current_signals", []) if r["formal_vote_eligible"] == eligible and (r["status"] != "NO_RANGE_ALERT" or r["coverage"] != "COMPLETE" or hit_issue(r))]
         lines.append(f"{label}｜今日/下一目標日觸發日證據：{len(affected)} 變體需保守解讀或資料不足（非票數）")
         for row in affected:
-            lines.append(f"{row['signal_date']}→{row['target_date']}｜{row['signal_id']}｜{row['status']}/{row['coverage']}｜{row['reasons']}")
+            lines.append(f"{row['signal_date']}→{row['target_date']}｜{row['signal_id']}｜ALL {row['status']}/{row['coverage']}｜{row['reasons']}")
+            for f in row.get("features", []):
+                if f.get("outside_range") is False and f.get("hit_outside_range") is False and not f.get("extreme"):
+                    continue
+                def fmt(v):
+                    return f"{v:.4%}" if v is not None else "UNKNOWN"
+                def state(v):
+                    return "範圍外" if v is True else "範圍內" if v is False else "UNKNOWN"
+                def n(v):
+                    return v if v is not None else "UNKNOWN"
+                lines.append(f"  {f['label']} 觸發值 {fmt(f.get('value'))}｜ALL {state(f.get('outside_range'))} [{fmt(f.get('reference_min'))}, {fmt(f.get('reference_max'))}] N={n(f.get('reference_n'))}；尾端非重疊 {n(f.get('tail_nonoverlap'))}｜HIT {state(f.get('hit_outside_range'))} [{fmt(f.get('hit_reference_min'))}, {fmt(f.get('hit_reference_max'))}] N={n(f.get('hit_reference_n'))}；尾端非重疊 {n(f.get('hit_tail_nonoverlap'))}｜{f.get('hit_reference_reason', 'UNKNOWN')}")
     if health.get("modules"):
         lines.append("模組資料：" + "；".join(f"{r['module']} {r['data_status']}" for r in health["modules"]))
     if health.get("modules"):
