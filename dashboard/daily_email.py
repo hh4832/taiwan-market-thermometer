@@ -288,7 +288,7 @@ def _market_health_html(health: dict) -> str:
                           + "</tr>" for row in rows) + "</tbody></table>")
 
     def count_pair(row, key):
-        return f"{row.get('formal_' + key, '—')}/{row.get('research_' + key, '—')}"
+        return f"{row.get('formal_' + key, 'UNKNOWN')}/{row.get('research_' + key, 'UNKNOWN')}"
 
     features = health.get("market_features", [])
     if not features:
@@ -316,6 +316,7 @@ def _market_health_html(health: dict) -> str:
     parts.append(table(["市場面向", "今日數值", "固定歷史區間"], rows))
     parts.append("<h4 style='margin:14px 0 6px'>異常影響範圍</h4>")
     parts.append(_html_paragraph("今日新觸發及下一目標日證據，按各自觸發日比較；正式資格/研究變體數可重疊，不是票數或因果影響。"))
+    parts.append(_html_paragraph("ALL＝全部成熟觸發事件；HIT＝原始方向命中事件。HIT 無定義、缺值或無相同變體參考時顯示 UNKNOWN；範圍外不是失敗機率，正式票不變。"))
     impact = []
     for r in features:
         outside = bool(r.get("formal_outside") or r.get("research_outside"))
@@ -324,14 +325,16 @@ def _market_health_html(health: dict) -> str:
         impact.append([
             (r["label"], "outside" if outside else "extreme" if extreme else "unknown" if unknown else "normal"),
             (count_pair(r, "outside"), "outside" if outside else "normal"),
+            (count_pair(r, "hit_outside"), "outside" if r.get("formal_hit_outside") or r.get("research_hit_outside") else "unknown" if "formal_hit_outside" not in r else "normal"),
             (count_pair(r, "extreme"), "extreme" if extreme else "normal"),
             (count_pair(r, "unknown"), "unknown" if unknown else "normal"),
+            (count_pair(r, "hit_unknown"), "unknown" if r.get("formal_hit_unknown") or r.get("research_hit_unknown") or "formal_hit_unknown" not in r else "normal"),
         ])
-    parts.append(table(["觸發日面向", "範圍外 正/研", "極端 正/研", "未能比較 正/研"], impact))
+    parts.append(table(["觸發日面向", "ALL 範圍外 正/研", "HIT 範圍外 正/研", "極端 正/研", "ALL 未能比較 正/研", "HIT 未能比較 正/研"], impact))
     for label, eligible in (("正式資格", True), ("研究（不計票）", False)):
         affected = [r for r in health.get("current_signals", [])
                     if r["formal_vote_eligible"] == eligible
-                    and (r["status"] != "NO_RANGE_ALERT" or r["coverage"] != "COMPLETE")]
+                    and (r["status"] != "NO_RANGE_ALERT" or r["coverage"] != "COMPLETE" or any("hit_outside_range" in f and f["hit_outside_range"] is not False for f in r.get("features", [])))]
         parts.append(_html_paragraph(f"{label}｜{len(affected)} 變體需保守解讀或資料不足（非票數）"))
         for r in affected:
             parts.append("<p style='margin:9px 0 3px;font-weight:bold'>"
@@ -343,19 +346,32 @@ def _market_health_html(health: dict) -> str:
                 outside = f.get("outside_range")
                 extreme = f.get("extreme")
                 missing = f.get("value") is None
-                if not (outside or extreme or outside is None or missing):
+                hit = f.get("hit_outside_range")
+                if not (outside or extreme or outside is None or missing or ("hit_outside_range" in f and hit is not False)):
                     continue
                 market_label = "未知" if missing else f"{f.get('fixed_band', '—')}｜" + ("極端" if extreme else "非極端")
                 range_label = "未能比較" if outside is None or missing else "範圍外" if outside else "範圍內"
                 support = f"尾端非重疊 {f['tail_nonoverlap']} 筆" if f.get("tail_nonoverlap") is not None else "—"
+                def fmt(v):
+                    return f"{v:.4%}" if v is not None else "UNKNOWN"
+                def ref_text(prefix):
+                    lo = f.get(prefix + "reference_min")
+                    hi = f.get(prefix + "reference_max")
+                    n = f.get(prefix + "reference_n")
+                    return f"{fmt(lo)} ～ {fmt(hi)}｜N={n if n is not None else 'UNKNOWN'}"
+                hit_label = "範圍外" if hit is True else "範圍內" if hit is False else "UNKNOWN"
+                hit_support = f"尾端非重疊 {f['hit_tail_nonoverlap']} 筆" if f.get("hit_tail_nonoverlap") is not None else "—"
                 details.append([
-                    (f["label"], "normal"),
+                    (f["label"] + " " + fmt(f.get("value")), "normal"),
                     (market_label, "unknown" if missing else "extreme" if extreme else "normal"),
+                    (ref_text(""), "normal"),
                     (range_label, "unknown" if outside is None or missing else "outside" if outside else "normal"),
-                    (support, "normal"),
+                    (ref_text("hit_"), "normal" if hit is not None else "unknown"),
+                    (hit_label + ("｜" + f.get("hit_reference_reason", "UNKNOWN") if hit is None else ""), "outside" if hit is True else "unknown" if hit is None else "normal"),
+                    ("ALL " + support + "／HIT " + hit_support, "normal"),
                 ])
             if details:
-                parts.append(table(["異常面向", "市場極端", "訊號範圍", "歷史支持"], details))
+                parts.append(table(["異常面向／觸發值", "市場極端", "ALL 上下限／N", "ALL 訊號範圍", "HIT 上下限／N", "HIT 訊號範圍", "歷史支持"], details))
             else:
                 parts.append(_html_paragraph(r["reasons"]))
     for line in email_health_lines(health):
