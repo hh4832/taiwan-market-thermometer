@@ -12,9 +12,11 @@ import math
 from pathlib import Path
 
 HIT_REFERENCE = Path(__file__).resolve().parents[1] / "data/reference/phase_e_health_hit_reference.csv"
-HIT_REFERENCE_SHA256 = "119ab712fb120ac6f2f8d54176db78ea5c48e4e6c04a55f882913a2d2b5743cc"
-ALL_REFERENCE_SHA256 = "0f8f5f34fe0be46d25c90fc8517370c648c26af857be023fdef1e6c8fde95646"
-HIT_VERSION = "PHASE_E_EVIDENCE_HIT_V1"
+HIT_REFERENCE_SHA256 = "db3a456dfd3b5167286c2444dafdf19091ec62a6b8dd5057bc814a36c263ae83"
+LEGACY_HIT_REFERENCE_SHA256 = "119ab712fb120ac6f2f8d54176db78ea5c48e4e6c04a55f882913a2d2b5743cc"
+ALL_REFERENCE_SHA256 = "fb97c27d865dbeebec18f9442de70fb6aaa60f4217bd846ced0ca2c4d56df00b"
+LEGACY_ALL_REFERENCE_SHA256 = "0f8f5f34fe0be46d25c90fc8517370c648c26af857be023fdef1e6c8fde95646"
+HIT_VERSION = "PHASE_E_EVIDENCE_HIT_V2"
 FEATURES = ("return20", "return5", "bias20", "rv20", "er20", "up_ratio")
 HIT_TYPES = {"absolute": "ABS_HIT", "relative": "REL_HIT", "conditional": "COND_HIT"}
 CONDITIONAL_IDS = {
@@ -30,10 +32,11 @@ HIT_NOTE = "HIT 為各研究類型成功案例的描述性子集（ABS_HIT／REL
 
 def load_hit_reference(all_refs: dict, path: Path = HIT_REFERENCE) -> dict:
     raw = path.read_bytes()
-    if hashlib.sha256(raw).hexdigest() != HIT_REFERENCE_SHA256:
+    digest = hashlib.sha256(raw).hexdigest()
+    if digest != HIT_REFERENCE_SHA256 and not (path != HIT_REFERENCE and digest == LEGACY_HIT_REFERENCE_SHA256):
         raise ValueError("Phase E HIT checksum mismatch")
     reader = csv.DictReader(raw.decode("utf-8").splitlines())
-    if reader.fieldnames != ["signal_id", *FEATURES] or len(all_refs) != 59:
+    if reader.fieldnames != ["signal_id", *FEATURES] or len(all_refs) != (67 if digest == HIT_REFERENCE_SHA256 else 59):
         raise ValueError("invalid Phase E reference schema")
     result = {}
     for row in reader:
@@ -70,10 +73,12 @@ def load_hit_reference(all_refs: dict, path: Path = HIT_REFERENCE) -> dict:
 
 def apply_hit_reference(health: dict, all_refs: dict, hit_refs: dict) -> dict:
     """Add shadow-only fields, retaining all existing statuses/counts/outcomes."""
-    available = bool(hit_refs and all_refs and health.get("reference_sha256") == ALL_REFERENCE_SHA256
+    legacy = len(all_refs) == 59 and len(hit_refs) == 59
+    expected_all = LEGACY_ALL_REFERENCE_SHA256 if legacy else ALL_REFERENCE_SHA256
+    available = bool(hit_refs and all_refs and health.get("reference_sha256") == expected_all
                      and health.get("reference_status") == "AVAILABLE")
-    health.update(hit_reference_version=HIT_VERSION, hit_reference_status="AVAILABLE" if available else "UNKNOWN",
-                  hit_reference_sha256=HIT_REFERENCE_SHA256 if available else None)
+    health.update(hit_reference_version="PHASE_E_EVIDENCE_HIT_V1" if legacy else HIT_VERSION, hit_reference_status="AVAILABLE" if available else "UNKNOWN",
+                  hit_reference_sha256=(LEGACY_HIT_REFERENCE_SHA256 if legacy else HIT_REFERENCE_SHA256) if available else None)
     for group in ("current_signals", "retrospective"):
         for event in health.get(group, []):
             kind = ("COND_HIT" if event.get("signal_id") in CONDITIONAL_IDS else

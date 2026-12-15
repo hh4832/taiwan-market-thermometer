@@ -49,8 +49,8 @@ def validation_row(e, actual=-.01, maturity="MATURED"):
 
 def test_frozen_reference_checksum_exact_ids_and_tail_count():
     refs = load_reference()
-    assert len(refs) == 59
-    assert set(refs) <= set(SPECS)
+    assert len(refs) == 67
+    assert set(refs) == set(SPECS)
     assert refs[FUTURE]["return20"][2] == 3
     assert refs["futures_foreign_change_pr0_20_c3"]["return20"][2] == 1
     assert refs["futures_foreign_change_pr0_20_c5"]["return20"][2] == 1

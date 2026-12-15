@@ -1,0 +1,5 @@
+# Phase E V2: 67 exact variants
+
+Extends 59 frozen rows with eight historical research-only reference rows, 2015-06-01 through 2025-12-31. Original 59 rows byte-identical; original files retained as _59. 16,318 events, 9,288 evidence HIT. New 2,685 events: 1,504 HIT, 1,156 MISS, 25 FLAT. See phase_e_67_audit.json. Exact registry identity required. No vote, forecast, registry status, production outcome or email scheduling changes. Old snapshots are kept in V1 rather than retroactively guessing compatibility for NO_EXACT_REFERENCE rows; next canonical daily computation produces V2. No resend of already published Dec15 report. New C3 reference: futures_foreign_change_pr80_100_c3,-25570033:21032586:7:4,-16555083:7495220:10:3,-19319720:10925804:11:3,421463:3729807:1:1,0:88277088:7:4,216099:97480404:10:6
+
+Source archive identifiers: futures daily dataset 1f5n5hbKJxuP05ZjJ6akUlDj9ATixZx3T; breadth daily dataset 1KONET9IlHTb9S797bVJNy4-hEslue7ux. Checksums in audit. V2 is descriptive, not a prediction gate.
