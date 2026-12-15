@@ -1,8 +1,7 @@
-"""Frozen Phase E ALL/HIT comparison supplement; no forecast or vote changes.
+"""Frozen Phase E evidence HIT supplement. Presentation only.
 
-Compact fields: ALL_n:HIT_n:HIT_min*1e8:HIT_max*1e8:HIT_low_tail:HIT_high_tail.
-Blank HIT fields mean no direction-outcome definition, not zero. The original
-ALL reference stays immutable. The HIT subset is descriptive only.
+ALL range compatibility is mandatory; missing or invalid supplement does not
+invalidate original ALL diagnostics. ABS/REL/COND labels never change outcomes.
 """
 from __future__ import annotations
 
@@ -12,114 +11,109 @@ import logging
 import math
 from pathlib import Path
 
-REFERENCE = Path(__file__).resolve().parents[1] / "data/reference/phase_e_health_hit_reference.csv"
-HIT_SHA256 = "ef2b340ed0a98186bff629608d0529c0462518e59fcc94bb914b5cb5d05826d8"
-ALL_SHA256 = "0f8f5f34fe0be46d25c90fc8517370c648c26af857be023fdef1e6c8fde95646"
+HIT_REFERENCE = Path(__file__).resolve().parents[1] / "data/reference/phase_e_health_hit_reference.csv"
+HIT_REFERENCE_SHA256 = "119ab712fb120ac6f2f8d54176db78ea5c48e4e6c04a55f882913a2d2b5743cc"
+ALL_REFERENCE_SHA256 = "0f8f5f34fe0be46d25c90fc8517370c648c26af857be023fdef1e6c8fde95646"
+HIT_VERSION = "PHASE_E_EVIDENCE_HIT_V1"
 FEATURES = ("return20", "return5", "bias20", "rv20", "er20", "up_ratio")
-NOTE = ("HIT 只採固定參考期間原始方向命中事件；relative／conditional 無方向 HIT 定義，"
-        "標為 UNKNOWN。HIT 範圍較窄受樣本數影響，並非失敗機率、有效性檢定或正式停用門檻。")
+HIT_TYPES = {"absolute": "ABS_HIT", "relative": "REL_HIT", "conditional": "COND_HIT"}
+CONDITIONAL_IDS = {
+    "margin_sell_prior5_c3", "margin_sell_prior5_c5", "margin_buy_prior5_c5",
+    "margin_buy_prior5_c10", "margin_buy_prior5_c20", "margin_sell_prior5_k5_c10",
+    "margin_sell_prior5_k5_c20", "short_repayment_prior5_c5",
+    "short_repayment_prior5_c10", "short_cover_prior5_c5", "short_cover_prior5_c10",
+    "short_cover_prior5_k3_c20", "short_repayment_prior5_k10_w126_c20",
+    "short_sell_prior5_c5",
+}
+HIT_NOTE = "HIT 為各研究類型成功案例的描述性子集（ABS_HIT／REL_HIT／COND_HIT），非正式勝率、非因果效果、非校準告警；落在 HIT 範圍內不代表較高命中機率。"
 
 
-def load_hit_reference(path=REFERENCE):
-    raw = Path(path).read_bytes()
-    if hashlib.sha256(raw).hexdigest() != HIT_SHA256:
-        raise ValueError("Phase E HIT reference checksum mismatch")
+def load_hit_reference(all_refs: dict, path: Path = HIT_REFERENCE) -> dict:
+    raw = path.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != HIT_REFERENCE_SHA256:
+        raise ValueError("Phase E HIT checksum mismatch")
     reader = csv.DictReader(raw.decode("utf-8").splitlines())
-    if tuple(reader.fieldnames or ()) != ("signal_id", *FEATURES):
-        raise ValueError("invalid HIT reference schema")
-    out = {}
+    if reader.fieldnames != ["signal_id", *FEATURES] or len(all_refs) != 59:
+        raise ValueError("invalid Phase E reference schema")
+    result = {}
     for row in reader:
         sid = row["signal_id"]
-        if sid in out:
-            raise ValueError("duplicate HIT reference ID")
-        parsed = {}
+        if sid in result or sid not in all_refs:
+            raise ValueError("unexpected HIT reference ID")
+        result[sid] = {}
         for f in FEATURES:
             parts = row[f].split(":")
-            if len(parts) != 6:
-                raise ValueError("invalid HIT field")
-            n, hn, lo, hi, nl, nh = [int(x) if x else None for x in parts]
-            if n is None or n < 0:
-                raise ValueError("invalid ALL sample size")
+            if len(parts) != 8:
+                raise ValueError("invalid HIT fields")
+            an, en, un, hn, lo, hi, nl, nh = [int(x) if x != "" else None for x in parts]
+            alo, ahi, aln, ahn = all_refs[sid][f]
+            if None in (an, en, un) or min(an, en, un) < 0 or en + un != an:
+                raise ValueError("invalid HIT sample accounting")
             if hn is None:
-                if any(x is not None for x in (lo, hi, nl, nh)):
-                    raise ValueError("undefined HIT has numeric support")
-            elif not (0 <= hn <= n and nl is not None and nh is not None
-                      and 0 <= nl <= hn and 0 <= nh <= hn
-                      and ((hn == 0 and lo is None and hi is None)
-                           or (hn > 0 and lo is not None and hi is not None and lo <= hi))):
-                raise ValueError("invalid HIT range/support")
-            parsed[f] = (n, hn, None if lo is None else lo / 1e8,
-                         None if hi is None else hi / 1e8, nl, nh)
-        out[sid] = parsed
-    if len(out) != 59:
+                if en != 0 or any(x is not None for x in (lo, hi, nl, nh)):
+                    raise ValueError("undefined HIT reference has values")
+            elif not 0 <= hn <= en or nl is None or nh is None or not 0 <= nl <= min(hn, aln) or not 0 <= nh <= min(hn, ahn):
+                raise ValueError("invalid HIT counts")
+            elif hn == 0:
+                if lo is not None or hi is not None:
+                    raise ValueError("empty HIT reference has bounds")
+            elif lo is None or hi is None or not alo <= lo / 1e8 <= hi / 1e8 <= ahi:
+                raise ValueError("HIT bounds not contained in ALL")
+            result[sid][f] = dict(all_reference_n=an, hit_evaluable_n=en, hit_unknown_n=un,
+                hit_reference_n=hn, hit_reference_min=lo / 1e8 if lo is not None else None,
+                hit_reference_max=hi / 1e8 if hi is not None else None,
+                hit_tail_low=nl, hit_tail_high=nh, all_tail_low=aln, all_tail_high=ahn)
+    if result.keys() != all_refs.keys():
         raise ValueError("incomplete HIT reference")
-    return out
+    return result
 
 
-def _finite(v):
-    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
-
-
-def hit_issue(row):
-    return any("hit_outside_range" in f and f["hit_outside_range"] is not False
-               for f in row.get("features", []))
-
-
-def add_hit_reference(health: dict, *, path=REFERENCE, source="PRODUCTION_READ_ONLY") -> dict:
-    """Extend the optional projection only; original ALL fields/status/outcomes stay unchanged.
-
-    Original ALL bounds were emitted only after exact registry/version matching.
-    Unknown ALL bounds or an incompatible reference checksum never authorize
-    a HIT comparison.
-    """
-    try:
-        refs = load_hit_reference(path)
-        available = (health.get("reference_status") == "AVAILABLE"
-                     and health.get("reference_sha256") == ALL_SHA256)
-    except (OSError, ValueError, KeyError, TypeError) as exc:
-        logging.warning("Optional HIT reference unavailable: %s", exc)
-        refs, available = {}, False
-    health["hit_reference_status"] = "AVAILABLE" if available else "UNKNOWN"
-    health["hit_reference_sha256"] = HIT_SHA256 if available else None
-    health["hit_projection_source"] = source
-    if NOTE not in health.setdefault("notes", []):
-        health["notes"].append(NOTE)
-    for event in health.get("retrospective", []) + health.get("current_signals", []):
-        for f in event.get("features", []):
-            f.update(reference_n=None, hit_reference_min=None, hit_reference_max=None,
-                     hit_reference_n=None, hit_tail_low=None, hit_tail_high=None,
-                     hit_tail_nonoverlap=None, hit_outside_range=None,
-                     hit_reference_reason="NO_EXACT_REFERENCE" if available else "REFERENCE_UNAVAILABLE")
-            ref = refs.get(event.get("signal_id"), {}).get(f.get("feature"))
-            if not (available and ref and event.get("coverage") != "NO_EXACT_REFERENCE"
-                    and _finite(f.get("reference_min")) and _finite(f.get("reference_max"))):
-                continue
-            n, hn, lo, hi, nl, nh = ref
-            f["reference_n"] = n
-            if event.get("evidence_scope") != "absolute" or hn is None:
-                f["hit_reference_reason"] = "HIT_NOT_DEFINED"
-                continue
-            if hn == 0:
-                f.update(hit_reference_n=0, hit_tail_low=nl, hit_tail_high=nh,
-                         hit_reference_reason="NO_HIT_SAMPLES")
-                continue
-            if not (f["reference_min"] <= lo <= hi <= f["reference_max"]):
-                f["hit_reference_reason"] = "REFERENCE_MISMATCH"
-                continue
-            val = f.get("value")
-            f.update(hit_reference_min=lo, hit_reference_max=hi, hit_reference_n=hn,
-                     hit_tail_low=nl, hit_tail_high=nh,
-                     hit_tail_nonoverlap=nl if f.get("fixed_band") == "P0-1" else nh if f.get("fixed_band") == "P99-100" else None,
-                     hit_reference_reason="AVAILABLE" if _finite(val) else "MISSING_VALUE",
-                     hit_outside_range=bool(val < lo or val > hi) if _finite(val) else None)
-        comparisons = [f.get("hit_outside_range") for f in event.get("features", [])]
-        event["hit_status"] = ("OUTSIDE" if any(v is True for v in comparisons)
-                               else "UNKNOWN" if len(comparisons) != 6 or any(v is None for v in comparisons)
-                               else "IN_RANGE")
-    for row in health.get("market_features", []):
+def apply_hit_reference(health: dict, all_refs: dict, hit_refs: dict) -> dict:
+    """Add shadow-only fields, retaining all existing statuses/counts/outcomes."""
+    available = bool(hit_refs and all_refs and health.get("reference_sha256") == ALL_REFERENCE_SHA256
+                     and health.get("reference_status") == "AVAILABLE")
+    health.update(hit_reference_version=HIT_VERSION, hit_reference_status="AVAILABLE" if available else "UNKNOWN",
+                  hit_reference_sha256=HIT_REFERENCE_SHA256 if available else None)
+    for group in ("current_signals", "retrospective"):
+        for event in health.get(group, []):
+            kind = ("COND_HIT" if event.get("signal_id") in CONDITIONAL_IDS else
+                    HIT_TYPES.get(event.get("evidence_scope"), "UNKNOWN"))
+            event["hit_evidence_type"] = kind
+            comparable = available and kind != "UNKNOWN" and event.get("coverage") != "NO_EXACT_REFERENCE"
+            sid = event["signal_id"]
+            for f in event["features"]:
+                name = f["feature"]
+                a = all_refs.get(sid, {}).get(name) if comparable else None
+                ref = hit_refs.get(sid, {}).get(name) if a and f.get("reference_min") == a[0] and f.get("reference_max") == a[1] else None
+                if ref is None:
+                    ref = dict.fromkeys(("all_reference_n", "hit_evaluable_n", "hit_unknown_n", "hit_reference_n",
+                        "hit_reference_min", "hit_reference_max", "hit_tail_low", "hit_tail_high", "all_tail_low", "all_tail_high"))
+                f.update(ref)
+                lo, hi, val = f["hit_reference_min"], f["hit_reference_max"], f.get("value")
+                f["hit_outside_range"] = bool(val < lo or val > hi) if lo is not None and hi is not None and isinstance(val, (int, float)) and math.isfinite(val) else None
+                f["hit_tail_nonoverlap"] = f["hit_tail_low"] if f["fixed_band"] == "P0-1" else f["hit_tail_high"] if f["fixed_band"] == "P99-100" else None
+            flags = [f["hit_outside_range"] for f in event["features"]]
+            event["hit_status"] = "CAUTION" if any(x is True for x in flags) else "UNKNOWN" if not flags or any(x is None for x in flags) else "NO_RANGE_ALERT"
+            event["hit_coverage"] = "UNKNOWN" if not flags or all(x is None for x in flags) else "PARTIAL" if any(x is None for x in flags) else "COMPLETE"
+    for market in health.get("market_features", []):
         for name, eligible in (("formal", True), ("research", False)):
-            matches = [next((f for f in e.get("features", []) if f.get("feature") == row.get("feature")), {})
-                       for e in health.get("current_signals", []) if e.get("formal_vote_eligible") is eligible]
-            row[name + "_hit_outside"] = sum(f.get("hit_outside_range") is True for f in matches)
-            row[name + "_hit_unknown"] = sum(f.get("hit_outside_range") is None for f in matches)
+            flags = [next((f.get("hit_outside_range") for f in r["features"] if f["feature"] == market["feature"]), None)
+                     for r in health.get("current_signals", []) if r["formal_vote_eligible"] == eligible]
+            market[name + "_hit_outside"] = sum(x is True for x in flags)
+            market[name + "_hit_unknown"] = sum(x is None for x in flags)
+    health["notes"] = list(dict.fromkeys([*health.get("notes", []), HIT_NOTE]))
     return health
+
+
+def safe_apply_hit_reference(health: dict, all_refs: dict) -> dict:
+    try:
+        refs = load_hit_reference(all_refs) if all_refs else {}
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        logging.warning("Market health HIT reference unavailable: %s", exc)
+        refs = {}
+    return apply_hit_reference(health, all_refs, refs)
+
+
+def affected_evidence(row: dict) -> bool:
+    return (row.get("status") != "NO_RANGE_ALERT" or row.get("coverage") != "COMPLETE"
+            or row.get("hit_status", "UNKNOWN") != "NO_RANGE_ALERT")

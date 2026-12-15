@@ -279,12 +279,12 @@ with tabs[5]:
         st.warning("UNKNOWN：沒有同日期監控 artifact；不影響正式票。")
     else:
         st.caption("唯讀監控｜極端市場不等於模型失效，正式票不變。")
-        st.write(monitor.get("market_state"), monitor.get("status"), monitor.get("reference_period"))
+        st.write(monitor.get("market_state"), monitor.get("status"), monitor.get("reference_period"), "HIT reference", monitor.get("hit_reference_status", "UNKNOWN"))
         st.dataframe(pd.DataFrame(monitor.get("market_features", [])), use_container_width=True, hide_index=True)
         st.subheader("模組狀態")
         st.dataframe(pd.DataFrame(monitor.get("modules", [])), use_container_width=True, hide_index=True)
         st.subheader("當前需保守解讀的證據")
-        affected = [r for r in monitor.get("current_signals", []) if r.get("status") != "NO_RANGE_ALERT" or r.get("coverage") != "COMPLETE"]
+        affected = [r for r in monitor.get("current_signals", []) if r.get("status") != "NO_RANGE_ALERT" or r.get("coverage") != "COMPLETE" or r.get("hit_status", "UNKNOWN") != "NO_RANGE_ALERT"]
         st.dataframe(pd.DataFrame([{k: v for k, v in r.items() if k != "features"} for r in affected]), use_container_width=True, hide_index=True)
         st.subheader("成熟績效（未校準）")
         st.dataframe(pd.DataFrame(monitor.get("performance", [])), use_container_width=True, hide_index=True)
@@ -293,7 +293,7 @@ with tabs[5]:
         months = sorted({r["signal_date"][:7] for r in retro}, reverse=True)
         month = st.selectbox("月份", ["ALL", *months], key="health_month")
         alert_only = st.checkbox("只顯示警示／未知", value=True, key="health_alert_only")
-        rows = [r for r in retro if (month == "ALL" or r["signal_date"].startswith(month)) and (not alert_only or r.get("status") != "NO_RANGE_ALERT" or r.get("coverage") != "COMPLETE")]
+        rows = [r for r in retro if (month == "ALL" or r["signal_date"].startswith(month)) and (not alert_only or r.get("status") != "NO_RANGE_ALERT" or r.get("coverage") != "COMPLETE" or r.get("hit_status", "UNKNOWN") != "NO_RANGE_ALERT")]
         st.caption(f"{len(rows)} 個變體事件；事後重算非當時正式警報。")
         st.dataframe(pd.DataFrame([{k: v for k, v in r.items() if k != "features"} for r in rows]), use_container_width=True, hide_index=True)
         for note in monitor.get("notes", []):
