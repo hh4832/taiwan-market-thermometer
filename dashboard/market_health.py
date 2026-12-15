@@ -16,9 +16,9 @@ import numpy as np
 import pandas as pd
 
 from .research_registry import CANONICAL_SIGNALS
-from .market_health_hit import add_hit_reference, hit_issue, NOTE as HIT_NOTE
 from .signal_engine import matched_visible_events, is_production_vote
 from .signal_presentation import historical_validation_results
+from .market_health_hit import safe_apply_hit_reference, affected_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
 REFERENCE = ROOT / "data/reference/phase_e_health_reference.csv"
@@ -311,17 +311,18 @@ def build_market_health(adjusted_close, breadth, trading_sessions, data_date, ev
                             data_status="NOT_ACTIVATED" if not daily else "OBSERVED" if evaluations_ok else "UNKNOWN",
                             current_matched_variants=len(affected), caution_variants=sum(r["status"] == "CAUTION" for r in affected),
                             unknown_variants=sum(r["status"] == "UNKNOWN" or r["coverage"] != "COMPLETE" for r in affected)))
-    return add_hit_reference(dict(schema_version=1, mode="READ_ONLY_SHADOW", as_of_date=cutoff, reference_period=REFERENCE_PERIOD,
+    health = dict(schema_version=1, mode="READ_ONLY_SHADOW", as_of_date=cutoff, reference_period=REFERENCE_PERIOD,
                 reference_status=ref_status, reference_sha256=REFERENCE_SHA256, retrospective_since=RETRO_START,
                 status="AVAILABLE" if known == 6 and references else "PARTIAL" if known else "UNKNOWN",
                 market_state=market_state, market_features=market, next_target_date=next_target,
                 current_signals=current_signals, retrospective=retrospective, modules=modules,
-                performance=observed_performance(historical_validation, cutoff, CANONICAL_SIGNALS), notes=list(NOTES)))
+                performance=observed_performance(historical_validation, cutoff, CANONICAL_SIGNALS), notes=NOTES)
+    return safe_apply_hit_reference(health, references)
 
 
 def unknown_health(data_date: str, reason: str) -> dict:
     return dict(schema_version=1, mode="READ_ONLY_SHADOW", as_of_date=str(data_date), reference_period=REFERENCE_PERIOD,
-                reference_status="UNKNOWN", status="UNKNOWN", market_state="UNKNOWN", market_features=[],
+                reference_status="UNKNOWN", hit_reference_status="UNKNOWN", status="UNKNOWN", market_state="UNKNOWN", market_features=[],
                 next_target_date=None, current_signals=[], retrospective=[], modules=[], performance=[],
                 retrospective_since=RETRO_START, notes=[reason] + NOTES)
 
@@ -343,26 +344,21 @@ def email_health_lines(health: dict) -> list[str]:
             f"{r['label']} {r['value']:.2%} ({r['fixed_band']})" if r["value"] is not None else f"{r['label']} UNKNOWN"
             for r in health["market_features"]
         ))
+    lines.append("ALL＝所有歷史樣本；HIT＝ABS/REL/COND 成功樣本（描述性，不改正式票）｜HIT 參考 " + str(health.get("hit_reference_status", "UNKNOWN")))
     for r in health["market_features"]:
-        def pair(key):
-            return f"{r.get('formal_' + key, 'UNKNOWN')}/{r.get('research_' + key, 'UNKNOWN')}"
-        lines.append(f"異常影響範圍｜{r['label']}（正式/研究）：ALL 範圍外 {pair('outside')}；HIT 範圍外 {pair('hit_outside')}；市場極端 {pair('extreme')}；ALL 未能比較 {pair('unknown')}；HIT 未能比較 {pair('hit_unknown')}（各自觸發日變體，可重疊）")
-    lines.append(HIT_NOTE)
+        pair = lambda key: f"{r.get('formal_' + key, 'UNKNOWN')}/{r.get('research_' + key, 'UNKNOWN')}"
+        lines.append(f"異常影響範圍｜{r['label']}：ALL範圍外 {pair('outside')}；ALL未能比較 {pair('unknown')}；HIT範圍外 {pair('hit_outside')}；HIT未能比較 {pair('hit_unknown')}；極端尾端 {pair('extreme')}（正式/研究，各自觸發日）")
     for label, eligible in (("正式資格", True), ("研究（不計票）", False)):
-        affected = [r for r in health.get("current_signals", []) if r["formal_vote_eligible"] == eligible and (r["status"] != "NO_RANGE_ALERT" or r["coverage"] != "COMPLETE" or hit_issue(r))]
+        affected = [r for r in health.get("current_signals", []) if r["formal_vote_eligible"] == eligible and affected_evidence(r)]
         lines.append(f"{label}｜今日/下一目標日觸發日證據：{len(affected)} 變體需保守解讀或資料不足（非票數）")
         for row in affected:
-            lines.append(f"{row['signal_date']}→{row['target_date']}｜{row['signal_id']}｜ALL {row['status']}/{row['coverage']}｜{row['reasons']}")
-            for f in row.get("features", []):
-                if f.get("outside_range") is False and f.get("hit_outside_range") is False and not f.get("extreme"):
+            lines.append(f"{row['signal_date']}→{row['target_date']}｜{row['signal_id']}｜{row['status']}/{row['coverage']}｜{row['reasons']}｜{row.get('hit_evidence_type', 'UNKNOWN')} {row.get('hit_status', 'UNKNOWN')}")
+            for f in row["features"]:
+                if not (f.get("extreme") or f.get("outside_range") is not False or f.get("hit_outside_range") is not False):
                     continue
-                def fmt(v):
-                    return f"{v:.4%}" if v is not None else "UNKNOWN"
-                def state(v):
-                    return "範圍外" if v is True else "範圍內" if v is False else "UNKNOWN"
-                def n(v):
-                    return v if v is not None else "UNKNOWN"
-                lines.append(f"  {f['label']} 觸發值 {fmt(f.get('value'))}｜ALL {state(f.get('outside_range'))} [{fmt(f.get('reference_min'))}, {fmt(f.get('reference_max'))}] N={n(f.get('reference_n'))}；尾端非重疊 {n(f.get('tail_nonoverlap'))}｜HIT {state(f.get('hit_outside_range'))} [{fmt(f.get('hit_reference_min'))}, {fmt(f.get('hit_reference_max'))}] N={n(f.get('hit_reference_n'))}；尾端非重疊 {n(f.get('hit_tail_nonoverlap'))}｜{f.get('hit_reference_reason', 'UNKNOWN')}")
+                fmt = lambda x: f"{x:.4%}" if x is not None else "UNKNOWN"
+                bounds = lambda prefix: f"{fmt(f.get(prefix+'reference_min'))}～{fmt(f.get(prefix+'reference_max'))}"
+                lines.append(f"  {f['label']} 觸發值 {fmt(f.get('value'))}｜ALL {bounds('')} N={f.get('all_reference_n', 'UNKNOWN')} 範圍外={f.get('outside_range')}｜HIT {bounds('hit_')} N={f.get('hit_reference_n', 'UNKNOWN')} 範圍外={f.get('hit_outside_range')}｜HIT尾端低/高 {f.get('hit_tail_low')}/{f.get('hit_tail_high')}")
     if health.get("modules"):
         lines.append("模組資料：" + "；".join(f"{r['module']} {r['data_status']}" for r in health["modules"]))
     if health.get("modules"):
