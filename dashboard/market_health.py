@@ -22,7 +22,8 @@ from .market_health_hit import safe_apply_hit_reference, affected_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
 REFERENCE = ROOT / "data/reference/phase_e_health_reference.csv"
-REFERENCE_SHA256 = "0f8f5f34fe0be46d25c90fc8517370c648c26af857be023fdef1e6c8fde95646"
+REFERENCE_SHA256 = "fb97c27d865dbeebec18f9442de70fb6aaa60f4217bd846ced0ca2c4d56df00b"
+LEGACY_REFERENCE_SHA256 = "0f8f5f34fe0be46d25c90fc8517370c648c26af857be023fdef1e6c8fde95646"
 REGISTRY_BLOBS = {
     "dashboard/research_registry.py": "dbaa704d19fcf5c0ea004a900b3f004844137c15",
     "data/reference/options_canonical_candidates.csv": "117a79deae1d7ec5fc020c3d9c7d6adad2215168",
@@ -122,7 +123,8 @@ def _git_blob(path: Path) -> str:
 def load_reference(path: Path = REFERENCE, *, verify_registry: bool = True) -> dict:
     """Fail closed if fixed reference bytes or registry definition changed."""
     raw = path.read_bytes()
-    if hashlib.sha256(raw).hexdigest() != REFERENCE_SHA256:
+    digest = hashlib.sha256(raw).hexdigest()
+    if digest != REFERENCE_SHA256 and not (path != REFERENCE and digest == LEGACY_REFERENCE_SHA256):
         raise ValueError("Phase E reference checksum mismatch")
     if verify_registry and any(_git_blob(ROOT / p) != sha for p, sha in REGISTRY_BLOBS.items()):
         raise ValueError("Phase E reference registry version mismatch")
@@ -137,8 +139,10 @@ def load_reference(path: Path = REFERENCE, *, verify_registry: bool = True) -> d
             if low > high or min(tail_low, tail_high) < 0:
                 raise ValueError("invalid reference range/support")
             rows[sid][f] = (low / 1e8, high / 1e8, tail_low, tail_high)
-    if len(rows) != 59:
+    if len(rows) != (67 if digest == REFERENCE_SHA256 else 59):
         raise ValueError("incomplete Phase E reference")
+    if digest == REFERENCE_SHA256 and set(rows) != {s.signal_id for s in CANONICAL_SIGNALS}:
+        raise ValueError("Phase E registry coverage mismatch")
     return rows
 
 

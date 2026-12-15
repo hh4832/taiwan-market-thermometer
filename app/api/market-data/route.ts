@@ -1,4 +1,4 @@
-import { enrichLegacyHealth, verifyReferences, VERSION } from "./market-health-hit.mjs";
+import { enrichLegacyHealth, verifyReferences, VERSION, LEGACY_ALL_SHA } from "./market-health-hit.mjs";
 const RAW_PAYLOAD = "https://raw.githubusercontent.com/hh4832/taiwan-market-thermometer/main/public/data/work_site_payload.json";
 
 const requiredSections = ["provenance", "forecast_calendar", "target_date_calendar", "latest_signals", "historical_validation", "research_evidence", "system_health"];
@@ -16,12 +16,13 @@ export async function GET() {
     if (!provenance || provenance.pipeline_status !== "SUCCESS" || provenance.freshness !== "FRESH") throw new Error("GitHub publication provenance is not publishable");
     const health = payload.market_health as Record<string, unknown> | undefined;
     if (health?.mode === "READ_ONLY_SHADOW" && health.as_of_date === provenance.data_date && health.schema_version === 1 &&
-        health.hit_reference_version !== VERSION && Array.isArray(health.current_signals) && Array.isArray(health.retrospective) && Array.isArray(health.market_features)) {
+        health.hit_reference_version !== VERSION && health.hit_reference_version !== "PHASE_E_EVIDENCE_HIT_V1" && Array.isArray(health.current_signals) && Array.isArray(health.retrospective) && Array.isArray(health.market_features)) {
       // A pre-upgrade snapshot can be enriched using the exact verified references.
       // Keep publication run provenance and canonical sections unchanged.
       try {
         const root = "https://raw.githubusercontent.com/hh4832/taiwan-market-thermometer/main/data/reference/";
-        const [all, hit] = await Promise.all([fetch(root + "phase_e_health_reference.csv", {cache:"no-store"}), fetch(root + "phase_e_health_hit_reference.csv", {cache:"no-store"})]);
+        const suffix = health.reference_sha256 === LEGACY_ALL_SHA ? "_59" : "";
+        const [all, hit] = await Promise.all([fetch(root + "phase_e_health_reference" + suffix + ".csv", {cache:"no-store"}), fetch(root + "phase_e_health_hit_reference" + suffix + ".csv", {cache:"no-store"})]);
         if (!all.ok || !hit.ok) throw new Error("reference unavailable");
         const refs = await verifyReferences(await all.text(), await hit.text());
         payload.market_health = enrichLegacyHealth(health, refs);

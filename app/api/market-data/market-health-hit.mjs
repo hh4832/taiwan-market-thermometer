@@ -1,16 +1,18 @@
 // Transitional projection for older published schema-1 snapshots only.
 // The Python daily publisher remains the canonical source. No vote changes.
-export const ALL_SHA = "0f8f5f34fe0be46d25c90fc8517370c648c26af857be023fdef1e6c8fde95646";
-export const HIT_SHA = "119ab712fb120ac6f2f8d54176db78ea5c48e4e6c04a55f882913a2d2b5743cc";
-export const VERSION = "PHASE_E_EVIDENCE_HIT_V1";
+export const ALL_SHA = "fb97c27d865dbeebec18f9442de70fb6aaa60f4217bd846ced0ca2c4d56df00b";
+export const LEGACY_ALL_SHA = "0f8f5f34fe0be46d25c90fc8517370c648c26af857be023fdef1e6c8fde95646";
+export const HIT_SHA = "db3a456dfd3b5167286c2444dafdf19091ec62a6b8dd5057bc814a36c263ae83";
+export const LEGACY_HIT_SHA = "119ab712fb120ac6f2f8d54176db78ea5c48e4e6c04a55f882913a2d2b5743cc";
+export const VERSION = "PHASE_E_EVIDENCE_HIT_V2";
 const FEATURES = ["return20","return5","bias20","rv20","er20","up_ratio"];
 const NOTE = "HIT 為各研究類型成功案例的描述性子集（ABS_HIT／REL_HIT／COND_HIT），非正式勝率、非因果效果、非校準告警；落在 HIT 範圍內不代表較高命中機率。";
 const TYPES = {absolute:"ABS_HIT",relative:"REL_HIT",conditional:"COND_HIT"};
 const CONDITIONAL_IDS = new Set(["margin_sell_prior5_c3","margin_sell_prior5_c5","margin_buy_prior5_c5","margin_buy_prior5_c10","margin_buy_prior5_c20","margin_sell_prior5_k5_c10","margin_sell_prior5_k5_c20","short_repayment_prior5_c5","short_repayment_prior5_c10","short_cover_prior5_c5","short_cover_prior5_c10","short_cover_prior5_k3_c20","short_repayment_prior5_k10_w126_c20","short_sell_prior5_c5"]);
-export function parseReferences(allText, hitText) {
+export function parseReferences(allText, hitText, expectedCount=67) {
   const read = (raw) => {
     const [header,...lines] = raw.trimEnd().split("\n");
-    if(header!=="signal_id,"+FEATURES.join(",") || lines.length!==59)throw Error("invalid reference shape");
+    if(header!=="signal_id,"+FEATURES.join(",") || lines.length!==expectedCount)throw Error("invalid reference shape");
     const result=new Map();
     for(const line of lines){
       const [sid,...fields]=line.split(",");
@@ -38,12 +40,15 @@ export function parseReferences(allText, hitText) {
 }
 export async function verifyReferences(allText,hitText){
   const sha=async s=>Array.from(new Uint8Array(await globalThis.crypto.subtle.digest("SHA-256",new TextEncoder().encode(s))),b=>b.toString(16).padStart(2,"0")).join("");
-  if(await sha(allText)!==ALL_SHA||await sha(hitText)!==HIT_SHA)throw Error("reference checksum mismatch");
-  return parseReferences(allText,hitText);
+  const a=await sha(allText),h=await sha(hitText);
+  if(a===ALL_SHA&&h===HIT_SHA)return parseReferences(allText,hitText,67);
+  if(a===LEGACY_ALL_SHA&&h===LEGACY_HIT_SHA)return parseReferences(allText,hitText,59);
+  throw Error("reference checksum mismatch");
 }
 const empty=Object.fromEntries(["all_reference_n","hit_evaluable_n","hit_unknown_n","hit_reference_n","hit_reference_min","hit_reference_max","hit_tail_low","hit_tail_high","all_tail_low","all_tail_high"].map(k=>[k,null]));
 export function enrichLegacyHealth(health,refs){
-  const available=Boolean(refs?.size===59&&health.reference_status==="AVAILABLE"&&health.reference_sha256===ALL_SHA);
+  const legacy=refs?.size===59;
+  const available=Boolean((legacy||refs?.size===67)&&health.reference_status==="AVAILABLE"&&health.reference_sha256===(legacy?LEGACY_ALL_SHA:ALL_SHA));
   const enrichEvent=r=>{
     const kind=CONDITIONAL_IDS.has(r.signal_id)?"COND_HIT":TYPES[r.evidence_scope]||"UNKNOWN";
     const features=r.features.map(f=>{
@@ -66,5 +71,5 @@ export function enrichLegacyHealth(health,refs){
     }
     return {...m,...fields};
   });
-  return {...health,current_signals,retrospective,market_features,hit_reference_version:VERSION,hit_reference_status:available?"AVAILABLE":"UNKNOWN",hit_reference_sha256:available?HIT_SHA:null,notes:[...new Set([...(health.notes||[]),NOTE])]};
+  return {...health,current_signals,retrospective,market_features,hit_reference_version:legacy?"PHASE_E_EVIDENCE_HIT_V1":VERSION,hit_reference_status:available?"AVAILABLE":"UNKNOWN",hit_reference_sha256:available?(legacy?LEGACY_HIT_SHA:HIT_SHA):null,notes:[...new Set([...(health.notes||[]),NOTE])]};
 }

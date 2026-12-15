@@ -1,0 +1,27 @@
+{
+  "source_sha256": {
+    "futures_daily.bin": "f62140c621123f11dc46ea04cdf455d6031f6cad6bd6f3c8623da59bbfcaf3b6",
+    "breadth_daily.bin": "0d2e805301ce73c6faf6b657f54b0915fd334eacd8aacfdce03a96dd1e5ccbef",
+    "reconstructed_events.csv": "22fa651d886532376a1abcf7ec170ed23c7ccecb666c939055da88dcef7f0bfa",
+    "source_eligible_dates.csv": "1472b3f1024ac06c9cbd2083e6e7029c79391e1630857913b92149d3cf8b68ff",
+    "expanded_event_features.csv": "f1c7c4f6aad69790e68ee557cf3d3376efd051c3925a07c398ba534863748315",
+    "daily_features_e1b.csv": "8cb46aefc86f5eb032e7a9e3d46d1be12036a295959eb4cc130fd7b5a27bf333",
+    "phase_e_health_reference.csv": "0f8f5f34fe0be46d25c90fc8517370c648c26af857be023fdef1e6c8fde95646",
+    "phase_e_health_hit_reference.csv": "119ab712fb120ac6f2f8d54176db78ea5c48e4e6c04a55f882913a2d2b5743cc"
+  },
+  "reference_period": "2015-06-01\u20132025-12-31",
+  "existing_C1_reproduced_n": 538,
+  "existing_C1_max_return_error": 3.7339922820400773e-16,
+  "breadth_pr_disagreement_with_source": 0,
+  "new_outcomes": {
+    "HIT": 1504,
+    "MISS": 1156,
+    "FLAT": 25
+  },
+  "new_hashes": {
+    "phase_e_gap_all_reference.csv": "68daf3c46dca79bf00a3399bad0df4c7afbf472ca75338b56ee4b97f848cb9f1",
+    "phase_e_gap_hit_reference.csv": "5e18df7a1c75fde7ec5cf93e9357e8c0b9601ebed1825d0ec977b75646192251",
+    "phase_e_health_hit_reference_67.csv": "db3a456dfd3b5167286c2444dafdf19091ec62a6b8dd5057bc814a36c263ae83",
+    "phase_e_health_reference_67.csv": "fb97c27d865dbeebec18f9442de70fb6aaa60f4217bd846ced0ca2c4d56df00b"
+  }
+}

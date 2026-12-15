@@ -8,8 +8,8 @@ import {renderToStaticMarkup} from "react-dom/server";
 import {verifyReferences, enrichLegacyHealth} from "../app/api/market-data/market-health-hit.mjs";
 
 const fixture = JSON.parse(await readFile(new URL("./fixtures/market-health-hit-2026-12-14.json", import.meta.url), "utf8"));
-const all = await readFile(new URL("../data/reference/phase_e_health_reference.csv", import.meta.url), "utf8");
-const hit = await readFile(new URL("../data/reference/phase_e_health_hit_reference.csv", import.meta.url), "utf8");
+const all = await readFile(new URL("../data/reference/phase_e_health_reference_59.csv", import.meta.url), "utf8");
+const hit = await readFile(new URL("../data/reference/phase_e_health_hit_reference_59.csv", import.meta.url), "utf8");
 
 test("every clickable ALL/HIT count renders the same number of trigger-day signal details", async () => {
   const outfile = join(process.cwd(), ".sites-runtime", `market-health-${process.pid}.mjs`);
