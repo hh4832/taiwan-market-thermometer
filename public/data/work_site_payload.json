@@ -2,13 +2,13 @@
   "schema_version": "1.1",
   "provenance": {
     "data_date": "2026-12-17",
-    "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
-    "run_id": "20261217T201339+0800_50050100052",
-    "git_commit": "f730188c252a5368a1f3591bc14b00a111fae8c7",
+    "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
+    "run_id": "20261218T020552+0800_50121645373",
+    "git_commit": "76240a1306b64cb509eb76d8e5e0e0d5586d9525",
     "pipeline_status": "SUCCESS",
     "evaluation_result": "SIGNALS_PRESENT",
     "freshness": "FRESH",
-    "generated_at": "2026-12-17T20:13:39.966002+08:00"
+    "generated_at": "2026-12-18T02:05:52.958058+08:00"
   },
   "forecast_calendar": [
     {
@@ -556,7 +556,7 @@
       "activation_ready": true,
       "daily_evaluation_ready": true,
       "formal_vote_eligible": true,
-      "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+      "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
       "plain_definition": "當日上漲家數比例位於近60日最極端5%。",
       "market_mechanism": "極端普漲後可能短線耗竭；這是避免追高的耗竭證據，不是已證實的放空 alpha。",
       "risks": "2015年後10%漲跌幅制度之樣本內結果；原始上漲率36.8%不是偏空方向命中率，故Win Rate維持缺值；Global FDR未通過；無untouched OOS；非可交易放空alpha"
@@ -617,7 +617,7 @@
       "activation_ready": true,
       "daily_evaluation_ready": true,
       "formal_vote_eligible": true,
-      "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+      "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
       "plain_definition": "每日漲幅至少5%的有效股票比例之五日平均，位於前126個完整歷史觀察值的PR60–80。",
       "market_mechanism": "中度偏強且持續的強漲廣度，歷史上與短期延續相關；此關係非單調。",
       "risks": "2015年後10%漲跌幅制度之樣本內結果；2015年前後效果方向可能不同；Global FDR未通過；訊號重疊且無untouched OOS"
@@ -678,7 +678,7 @@
       "activation_ready": true,
       "daily_evaluation_ready": true,
       "formal_vote_eligible": true,
-      "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+      "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
       "plain_definition": "每日漲幅至少5%的有效股票比例之五日平均，位於前126個完整歷史觀察值的PR60–80。",
       "market_mechanism": "中度偏強且持續的強漲廣度，歷史上與短期延續相關；此關係非單調。",
       "risks": "2015年後10%漲跌幅制度之樣本內結果；2015年前後效果方向可能不同；Global FDR未通過；訊號重疊且無untouched OOS"
@@ -739,7 +739,7 @@
       "activation_ready": true,
       "daily_evaluation_ready": true,
       "formal_vote_eligible": true,
-      "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+      "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
       "plain_definition": "外資期貨部位三日變化位於研究確認區間。",
       "market_mechanism": "期貨未平倉部位反映法人風險方向與價格發現。",
       "risks": "post-selection；尚無 untouched out-of-sample 驗證"
@@ -800,7 +800,7 @@
       "activation_ready": true,
       "daily_evaluation_ready": true,
       "formal_vote_eligible": true,
-      "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+      "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
       "plain_definition": "外資期貨部位三日變化位於研究確認區間。",
       "market_mechanism": "期貨未平倉部位反映法人風險方向與價格發現。",
       "risks": "post-selection；尚無 untouched out-of-sample 驗證"
@@ -861,7 +861,7 @@
       "activation_ready": true,
       "daily_evaluation_ready": true,
       "formal_vote_eligible": true,
-      "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+      "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
       "plain_definition": "外資期貨部位三日變化位於研究確認區間。",
       "market_mechanism": "期貨未平倉部位反映法人風險方向與價格發現。",
       "risks": "post-selection；尚無 untouched out-of-sample 驗證"
@@ -922,7 +922,7 @@
       "activation_ready": true,
       "daily_evaluation_ready": true,
       "formal_vote_eligible": true,
-      "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+      "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
       "plain_definition": "外資期貨部位三日變化位於研究確認區間。",
       "market_mechanism": "期貨未平倉部位反映法人風險方向與價格發現。",
       "risks": "研究相對基準為同條件非訊號組(mean_diff_vs_nongroup)；in-sample非OOS，勿視為必然下跌"
@@ -985,7 +985,7 @@
       "activation_ready": true,
       "daily_evaluation_ready": true,
       "formal_vote_eligible": true,
-      "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+      "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
       "plain_definition": "每日漲幅至少5%的有效股票比例之五日平均，位於前126個完整歷史觀察值的PR60–80。",
       "market_mechanism": "中度偏強且持續的強漲廣度，歷史上與短期延續相關；此關係非單調。",
       "risks": "2015年後10%漲跌幅制度之樣本內結果；2015年前後效果方向可能不同；Global FDR未通過；訊號重疊且無untouched OOS"
@@ -1046,7 +1046,7 @@
       "activation_ready": true,
       "daily_evaluation_ready": true,
       "formal_vote_eligible": true,
-      "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+      "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
       "plain_definition": "每日漲幅至少5%的有效股票比例之五日平均，位於前126個完整歷史觀察值的PR60–80。",
       "market_mechanism": "中度偏強且持續的強漲廣度，歷史上與短期延續相關；此關係非單調。",
       "risks": "2015年後10%漲跌幅制度之樣本內結果；2015年前後效果方向可能不同；Global FDR未通過；訊號重疊且無untouched OOS"
@@ -1107,7 +1107,7 @@
       "activation_ready": true,
       "daily_evaluation_ready": true,
       "formal_vote_eligible": true,
-      "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+      "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
       "plain_definition": "當日上漲家數比例位於近60日最極端5%。",
       "market_mechanism": "極端普漲後可能短線耗竭；這是避免追高的耗竭證據，不是已證實的放空 alpha。",
       "risks": "2015年後10%漲跌幅制度之樣本內結果；原始上漲率36.8%不是偏空方向命中率，故Win Rate維持缺值；Global FDR未通過；無untouched OOS；非可交易放空alpha"
@@ -1168,7 +1168,7 @@
       "activation_ready": true,
       "daily_evaluation_ready": true,
       "formal_vote_eligible": true,
-      "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+      "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
       "plain_definition": "外資期貨部位三日變化位於研究確認區間。",
       "market_mechanism": "期貨未平倉部位反映法人風險方向與價格發現。",
       "risks": "post-selection；尚無 untouched out-of-sample 驗證"
@@ -1229,7 +1229,7 @@
       "activation_ready": true,
       "daily_evaluation_ready": true,
       "formal_vote_eligible": true,
-      "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+      "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
       "plain_definition": "外資期貨部位三日變化位於研究確認區間。",
       "market_mechanism": "期貨未平倉部位反映法人風險方向與價格發現。",
       "risks": "post-selection；尚無 untouched out-of-sample 驗證"
@@ -1290,7 +1290,7 @@
       "activation_ready": true,
       "daily_evaluation_ready": true,
       "formal_vote_eligible": true,
-      "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+      "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
       "plain_definition": "外資期貨部位三日變化位於研究確認區間。",
       "market_mechanism": "期貨未平倉部位反映法人風險方向與價格發現。",
       "risks": "post-selection；尚無 untouched out-of-sample 驗證"
@@ -1351,7 +1351,7 @@
       "activation_ready": true,
       "daily_evaluation_ready": true,
       "formal_vote_eligible": false,
-      "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+      "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
       "plain_definition": "外資期貨部位三日變化位於研究確認區間。",
       "market_mechanism": "期貨未平倉部位反映法人風險方向與價格發現。",
       "risks": "relative-only evidence；絕對平均報酬非負；不得說成保證下跌"
@@ -1412,7 +1412,7 @@
       "activation_ready": true,
       "daily_evaluation_ready": true,
       "formal_vote_eligible": true,
-      "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+      "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
       "plain_definition": "外資期貨部位三日變化位於研究確認區間。",
       "market_mechanism": "期貨未平倉部位反映法人風險方向與價格發現。",
       "risks": "研究相對基準為同條件非訊號組(mean_diff_vs_nongroup)；in-sample非OOS，勿視為必然下跌"
@@ -7240,7 +7240,7 @@
         "activation_ready": true,
         "daily_evaluation_ready": true,
         "formal_vote_eligible": true,
-        "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+        "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
         "plain_definition": "當日上漲家數比例位於近60日最極端5%。",
         "market_mechanism": "極端普漲後可能短線耗竭；這是避免追高的耗竭證據，不是已證實的放空 alpha。",
         "risks": "2015年後10%漲跌幅制度之樣本內結果；原始上漲率36.8%不是偏空方向命中率，故Win Rate維持缺值；Global FDR未通過；無untouched OOS；非可交易放空alpha"
@@ -7301,7 +7301,7 @@
         "activation_ready": true,
         "daily_evaluation_ready": true,
         "formal_vote_eligible": true,
-        "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+        "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
         "plain_definition": "外資期貨部位三日變化位於研究確認區間。",
         "market_mechanism": "期貨未平倉部位反映法人風險方向與價格發現。",
         "risks": "post-selection；尚無 untouched out-of-sample 驗證"
@@ -7362,7 +7362,7 @@
         "activation_ready": true,
         "daily_evaluation_ready": true,
         "formal_vote_eligible": true,
-        "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+        "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
         "plain_definition": "外資期貨部位三日變化位於研究確認區間。",
         "market_mechanism": "期貨未平倉部位反映法人風險方向與價格發現。",
         "risks": "研究相對基準為同條件非訊號組(mean_diff_vs_nongroup)；in-sample非OOS，勿視為必然下跌"
@@ -7701,7 +7701,7 @@
             "activation_ready": true,
             "daily_evaluation_ready": true,
             "formal_vote_eligible": true,
-            "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+            "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
             "plain_definition": "當日上漲家數比例位於近60日最極端5%。",
             "market_mechanism": "極端普漲後可能短線耗竭；這是避免追高的耗竭證據，不是已證實的放空 alpha。",
             "risks": "2015年後10%漲跌幅制度之樣本內結果；原始上漲率36.8%不是偏空方向命中率，故Win Rate維持缺值；Global FDR未通過；無untouched OOS；非可交易放空alpha"
@@ -7764,7 +7764,7 @@
             "activation_ready": true,
             "daily_evaluation_ready": true,
             "formal_vote_eligible": true,
-            "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+            "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
             "plain_definition": "當日上漲家數比例位於近60日最極端5%。",
             "market_mechanism": "極端普漲後可能短線耗竭；這是避免追高的耗竭證據，不是已證實的放空 alpha。",
             "risks": "2015年後10%漲跌幅制度之樣本內結果；原始上漲率36.8%不是偏空方向命中率，故Win Rate維持缺值；Global FDR未通過；無untouched OOS；非可交易放空alpha"
@@ -7835,7 +7835,7 @@
             "activation_ready": true,
             "daily_evaluation_ready": true,
             "formal_vote_eligible": true,
-            "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+            "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
             "plain_definition": "外資期貨部位三日變化位於研究確認區間。",
             "market_mechanism": "期貨未平倉部位反映法人風險方向與價格發現。",
             "risks": "post-selection；尚無 untouched out-of-sample 驗證"
@@ -7898,7 +7898,7 @@
             "activation_ready": true,
             "daily_evaluation_ready": true,
             "formal_vote_eligible": true,
-            "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+            "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
             "plain_definition": "外資期貨部位三日變化位於研究確認區間。",
             "market_mechanism": "期貨未平倉部位反映法人風險方向與價格發現。",
             "risks": "post-selection；尚無 untouched out-of-sample 驗證"
@@ -7969,7 +7969,7 @@
             "activation_ready": true,
             "daily_evaluation_ready": true,
             "formal_vote_eligible": true,
-            "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+            "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
             "plain_definition": "外資期貨部位三日變化位於研究確認區間。",
             "market_mechanism": "期貨未平倉部位反映法人風險方向與價格發現。",
             "risks": "研究相對基準為同條件非訊號組(mean_diff_vs_nongroup)；in-sample非OOS，勿視為必然下跌"
@@ -8032,7 +8032,7 @@
             "activation_ready": true,
             "daily_evaluation_ready": true,
             "formal_vote_eligible": true,
-            "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+            "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
             "plain_definition": "外資期貨部位三日變化位於研究確認區間。",
             "market_mechanism": "期貨未平倉部位反映法人風險方向與價格發現。",
             "risks": "研究相對基準為同條件非訊號組(mean_diff_vs_nongroup)；in-sample非OOS，勿視為必然下跌"
@@ -8178,7 +8178,7 @@
             "activation_ready": true,
             "daily_evaluation_ready": true,
             "formal_vote_eligible": true,
-            "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+            "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
             "plain_definition": "當日上漲家數比例位於近60日最極端5%。",
             "market_mechanism": "極端普漲後可能短線耗竭；這是避免追高的耗竭證據，不是已證實的放空 alpha。",
             "risks": "2015年後10%漲跌幅制度之樣本內結果；原始上漲率36.8%不是偏空方向命中率，故Win Rate維持缺值；Global FDR未通過；無untouched OOS；非可交易放空alpha"
@@ -8239,7 +8239,7 @@
             "activation_ready": true,
             "daily_evaluation_ready": true,
             "formal_vote_eligible": true,
-            "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+            "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
             "plain_definition": "外資期貨部位三日變化位於研究確認區間。",
             "market_mechanism": "期貨未平倉部位反映法人風險方向與價格發現。",
             "risks": "post-selection；尚無 untouched out-of-sample 驗證"
@@ -8300,7 +8300,7 @@
             "activation_ready": true,
             "daily_evaluation_ready": true,
             "formal_vote_eligible": true,
-            "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+            "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
             "plain_definition": "外資期貨部位三日變化位於研究確認區間。",
             "market_mechanism": "期貨未平倉部位反映法人風險方向與價格發現。",
             "risks": "研究相對基準為同條件非訊號組(mean_diff_vs_nongroup)；in-sample非OOS，勿視為必然下跌"
@@ -8371,7 +8371,7 @@
                 "activation_ready": true,
                 "daily_evaluation_ready": true,
                 "formal_vote_eligible": true,
-                "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+                "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
                 "plain_definition": "當日上漲家數比例位於近60日最極端5%。",
                 "market_mechanism": "極端普漲後可能短線耗竭；這是避免追高的耗竭證據，不是已證實的放空 alpha。",
                 "risks": "2015年後10%漲跌幅制度之樣本內結果；原始上漲率36.8%不是偏空方向命中率，故Win Rate維持缺值；Global FDR未通過；無untouched OOS；非可交易放空alpha"
@@ -8434,7 +8434,7 @@
                 "activation_ready": true,
                 "daily_evaluation_ready": true,
                 "formal_vote_eligible": true,
-                "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+                "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
                 "plain_definition": "當日上漲家數比例位於近60日最極端5%。",
                 "market_mechanism": "極端普漲後可能短線耗竭；這是避免追高的耗竭證據，不是已證實的放空 alpha。",
                 "risks": "2015年後10%漲跌幅制度之樣本內結果；原始上漲率36.8%不是偏空方向命中率，故Win Rate維持缺值；Global FDR未通過；無untouched OOS；非可交易放空alpha"
@@ -8505,7 +8505,7 @@
                 "activation_ready": true,
                 "daily_evaluation_ready": true,
                 "formal_vote_eligible": true,
-                "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+                "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
                 "plain_definition": "外資期貨部位三日變化位於研究確認區間。",
                 "market_mechanism": "期貨未平倉部位反映法人風險方向與價格發現。",
                 "risks": "post-selection；尚無 untouched out-of-sample 驗證"
@@ -8568,7 +8568,7 @@
                 "activation_ready": true,
                 "daily_evaluation_ready": true,
                 "formal_vote_eligible": true,
-                "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+                "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
                 "plain_definition": "外資期貨部位三日變化位於研究確認區間。",
                 "market_mechanism": "期貨未平倉部位反映法人風險方向與價格發現。",
                 "risks": "post-selection；尚無 untouched out-of-sample 驗證"
@@ -8639,7 +8639,7 @@
                 "activation_ready": true,
                 "daily_evaluation_ready": true,
                 "formal_vote_eligible": true,
-                "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+                "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
                 "plain_definition": "外資期貨部位三日變化位於研究確認區間。",
                 "market_mechanism": "期貨未平倉部位反映法人風險方向與價格發現。",
                 "risks": "研究相對基準為同條件非訊號組(mean_diff_vs_nongroup)；in-sample非OOS，勿視為必然下跌"
@@ -8702,7 +8702,7 @@
                 "activation_ready": true,
                 "daily_evaluation_ready": true,
                 "formal_vote_eligible": true,
-                "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+                "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
                 "plain_definition": "外資期貨部位三日變化位於研究確認區間。",
                 "market_mechanism": "期貨未平倉部位反映法人風險方向與價格發現。",
                 "risks": "研究相對基準為同條件非訊號組(mean_diff_vs_nongroup)；in-sample非OOS，勿視為必然下跌"
@@ -8780,7 +8780,7 @@
             "activation_ready": true,
             "daily_evaluation_ready": true,
             "formal_vote_eligible": true,
-            "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+            "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
             "plain_definition": "每日漲幅至少5%的有效股票比例之五日平均，位於前126個完整歷史觀察值的PR60–80。",
             "market_mechanism": "中度偏強且持續的強漲廣度，歷史上與短期延續相關；此關係非單調。",
             "risks": "2015年後10%漲跌幅制度之樣本內結果；2015年前後效果方向可能不同；Global FDR未通過；訊號重疊且無untouched OOS"
@@ -8841,7 +8841,7 @@
             "activation_ready": true,
             "daily_evaluation_ready": true,
             "formal_vote_eligible": true,
-            "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+            "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
             "plain_definition": "外資期貨部位三日變化位於研究確認區間。",
             "market_mechanism": "期貨未平倉部位反映法人風險方向與價格發現。",
             "risks": "post-selection；尚無 untouched out-of-sample 驗證"
@@ -8912,7 +8912,7 @@
                 "activation_ready": true,
                 "daily_evaluation_ready": true,
                 "formal_vote_eligible": true,
-                "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+                "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
                 "plain_definition": "每日漲幅至少5%的有效股票比例之五日平均，位於前126個完整歷史觀察值的PR60–80。",
                 "market_mechanism": "中度偏強且持續的強漲廣度，歷史上與短期延續相關；此關係非單調。",
                 "risks": "2015年後10%漲跌幅制度之樣本內結果；2015年前後效果方向可能不同；Global FDR未通過；訊號重疊且無untouched OOS"
@@ -8975,7 +8975,7 @@
                 "activation_ready": true,
                 "daily_evaluation_ready": true,
                 "formal_vote_eligible": true,
-                "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+                "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
                 "plain_definition": "每日漲幅至少5%的有效股票比例之五日平均，位於前126個完整歷史觀察值的PR60–80。",
                 "market_mechanism": "中度偏強且持續的強漲廣度，歷史上與短期延續相關；此關係非單調。",
                 "risks": "2015年後10%漲跌幅制度之樣本內結果；2015年前後效果方向可能不同；Global FDR未通過；訊號重疊且無untouched OOS"
@@ -9036,7 +9036,7 @@
                 "activation_ready": true,
                 "daily_evaluation_ready": true,
                 "formal_vote_eligible": true,
-                "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+                "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
                 "plain_definition": "每日漲幅至少5%的有效股票比例之五日平均，位於前252個完整歷史觀察值的PR60–80。",
                 "market_mechanism": "中度偏強且持續的強漲廣度，歷史上與短期延續相關；此關係非單調。",
                 "risks": "2015年後10%漲跌幅制度之樣本內結果；2015年前後效果方向可能不同；Global FDR未通過；訊號重疊且無untouched OOS"
@@ -9107,7 +9107,7 @@
                 "activation_ready": true,
                 "daily_evaluation_ready": true,
                 "formal_vote_eligible": true,
-                "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+                "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
                 "plain_definition": "外資期貨部位三日變化位於研究確認區間。",
                 "market_mechanism": "期貨未平倉部位反映法人風險方向與價格發現。",
                 "risks": "post-selection；尚無 untouched out-of-sample 驗證"
@@ -9170,7 +9170,7 @@
                 "activation_ready": true,
                 "daily_evaluation_ready": true,
                 "formal_vote_eligible": true,
-                "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+                "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
                 "plain_definition": "外資期貨部位三日變化位於研究確認區間。",
                 "market_mechanism": "期貨未平倉部位反映法人風險方向與價格發現。",
                 "risks": "post-selection；尚無 untouched out-of-sample 驗證"
@@ -9248,7 +9248,7 @@
             "activation_ready": true,
             "daily_evaluation_ready": true,
             "formal_vote_eligible": true,
-            "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+            "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
             "plain_definition": "每日漲幅至少5%的有效股票比例之五日平均，位於前126個完整歷史觀察值的PR60–80。",
             "market_mechanism": "中度偏強且持續的強漲廣度，歷史上與短期延續相關；此關係非單調。",
             "risks": "2015年後10%漲跌幅制度之樣本內結果；2015年前後效果方向可能不同；Global FDR未通過；訊號重疊且無untouched OOS"
@@ -9309,7 +9309,7 @@
             "activation_ready": true,
             "daily_evaluation_ready": true,
             "formal_vote_eligible": true,
-            "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+            "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
             "plain_definition": "外資期貨部位三日變化位於研究確認區間。",
             "market_mechanism": "期貨未平倉部位反映法人風險方向與價格發現。",
             "risks": "post-selection；尚無 untouched out-of-sample 驗證"
@@ -9380,7 +9380,7 @@
                 "activation_ready": true,
                 "daily_evaluation_ready": true,
                 "formal_vote_eligible": true,
-                "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+                "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
                 "plain_definition": "每日漲幅至少5%的有效股票比例之五日平均，位於前126個完整歷史觀察值的PR60–80。",
                 "market_mechanism": "中度偏強且持續的強漲廣度，歷史上與短期延續相關；此關係非單調。",
                 "risks": "2015年後10%漲跌幅制度之樣本內結果；2015年前後效果方向可能不同；Global FDR未通過；訊號重疊且無untouched OOS"
@@ -9443,7 +9443,7 @@
                 "activation_ready": true,
                 "daily_evaluation_ready": true,
                 "formal_vote_eligible": true,
-                "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+                "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
                 "plain_definition": "每日漲幅至少5%的有效股票比例之五日平均，位於前126個完整歷史觀察值的PR60–80。",
                 "market_mechanism": "中度偏強且持續的強漲廣度，歷史上與短期延續相關；此關係非單調。",
                 "risks": "2015年後10%漲跌幅制度之樣本內結果；2015年前後效果方向可能不同；Global FDR未通過；訊號重疊且無untouched OOS"
@@ -9514,7 +9514,7 @@
                 "activation_ready": true,
                 "daily_evaluation_ready": true,
                 "formal_vote_eligible": true,
-                "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+                "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
                 "plain_definition": "外資期貨部位三日變化位於研究確認區間。",
                 "market_mechanism": "期貨未平倉部位反映法人風險方向與價格發現。",
                 "risks": "post-selection；尚無 untouched out-of-sample 驗證"
@@ -9577,7 +9577,7 @@
                 "activation_ready": true,
                 "daily_evaluation_ready": true,
                 "formal_vote_eligible": true,
-                "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+                "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
                 "plain_definition": "外資期貨部位三日變化位於研究確認區間。",
                 "market_mechanism": "期貨未平倉部位反映法人風險方向與價格發現。",
                 "risks": "post-selection；尚無 untouched out-of-sample 驗證"
@@ -9655,7 +9655,7 @@
             "activation_ready": true,
             "daily_evaluation_ready": true,
             "formal_vote_eligible": false,
-            "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+            "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
             "plain_definition": "外資期貨部位三日變化位於研究確認區間。",
             "market_mechanism": "期貨未平倉部位反映法人風險方向與價格發現。",
             "risks": "relative-only evidence；絕對平均報酬非負；不得說成保證下跌"
@@ -9726,7 +9726,7 @@
                 "activation_ready": true,
                 "daily_evaluation_ready": true,
                 "formal_vote_eligible": false,
-                "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+                "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
                 "plain_definition": "外資期貨部位三日變化位於研究確認區間。",
                 "market_mechanism": "期貨未平倉部位反映法人風險方向與價格發現。",
                 "risks": "relative-only evidence；絕對平均報酬非負；不得說成保證下跌"
@@ -9789,7 +9789,7 @@
                 "activation_ready": true,
                 "daily_evaluation_ready": true,
                 "formal_vote_eligible": false,
-                "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+                "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
                 "plain_definition": "外資期貨部位三日變化位於研究確認區間。",
                 "market_mechanism": "期貨未平倉部位反映法人風險方向與價格發現。",
                 "risks": "relative-only evidence；絕對平均報酬非負；不得說成保證下跌"
@@ -9864,7 +9864,7 @@
             "activation_ready": true,
             "daily_evaluation_ready": true,
             "formal_vote_eligible": true,
-            "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+            "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
             "plain_definition": "每日漲幅至少5%的有效股票比例之五日平均，位於前126個完整歷史觀察值的PR60–80。",
             "market_mechanism": "中度偏強且持續的強漲廣度，歷史上與短期延續相關；此關係非單調。",
             "risks": "2015年後10%漲跌幅制度之樣本內結果；2015年前後效果方向可能不同；Global FDR未通過；訊號重疊且無untouched OOS"
@@ -9925,7 +9925,7 @@
             "activation_ready": true,
             "daily_evaluation_ready": true,
             "formal_vote_eligible": true,
-            "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+            "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
             "plain_definition": "每日漲幅至少5%的有效股票比例之五日平均，位於前126個完整歷史觀察值的PR60–80。",
             "market_mechanism": "中度偏強且持續的強漲廣度，歷史上與短期延續相關；此關係非單調。",
             "risks": "2015年後10%漲跌幅制度之樣本內結果；2015年前後效果方向可能不同；Global FDR未通過；訊號重疊且無untouched OOS"
@@ -9988,7 +9988,7 @@
             "activation_ready": true,
             "daily_evaluation_ready": true,
             "formal_vote_eligible": true,
-            "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+            "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
             "plain_definition": "每日漲幅至少5%的有效股票比例之五日平均，位於前126個完整歷史觀察值的PR60–80。",
             "market_mechanism": "中度偏強且持續的強漲廣度，歷史上與短期延續相關；此關係非單調。",
             "risks": "2015年後10%漲跌幅制度之樣本內結果；2015年前後效果方向可能不同；Global FDR未通過；訊號重疊且無untouched OOS"
@@ -10049,7 +10049,7 @@
             "activation_ready": true,
             "daily_evaluation_ready": true,
             "formal_vote_eligible": true,
-            "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+            "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
             "plain_definition": "每日漲幅至少5%的有效股票比例之五日平均，位於前252個完整歷史觀察值的PR60–80。",
             "market_mechanism": "中度偏強且持續的強漲廣度，歷史上與短期延續相關；此關係非單調。",
             "risks": "2015年後10%漲跌幅制度之樣本內結果；2015年前後效果方向可能不同；Global FDR未通過；訊號重疊且無untouched OOS"
@@ -10110,7 +10110,7 @@
             "activation_ready": true,
             "daily_evaluation_ready": true,
             "formal_vote_eligible": true,
-            "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+            "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
             "plain_definition": "每日漲幅至少5%的有效股票比例之五日平均，位於前126個完整歷史觀察值的PR60–80。",
             "market_mechanism": "中度偏強且持續的強漲廣度，歷史上與短期延續相關；此關係非單調。",
             "risks": "2015年後10%漲跌幅制度之樣本內結果；2015年前後效果方向可能不同；Global FDR未通過；訊號重疊且無untouched OOS"
@@ -10181,7 +10181,7 @@
             "activation_ready": true,
             "daily_evaluation_ready": true,
             "formal_vote_eligible": true,
-            "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+            "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
             "plain_definition": "當日上漲家數比例位於近60日最極端5%。",
             "market_mechanism": "極端普漲後可能短線耗竭；這是避免追高的耗竭證據，不是已證實的放空 alpha。",
             "risks": "2015年後10%漲跌幅制度之樣本內結果；原始上漲率36.8%不是偏空方向命中率，故Win Rate維持缺值；Global FDR未通過；無untouched OOS；非可交易放空alpha"
@@ -10244,7 +10244,7 @@
             "activation_ready": true,
             "daily_evaluation_ready": true,
             "formal_vote_eligible": true,
-            "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+            "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
             "plain_definition": "當日上漲家數比例位於近60日最極端5%。",
             "market_mechanism": "極端普漲後可能短線耗竭；這是避免追高的耗竭證據，不是已證實的放空 alpha。",
             "risks": "2015年後10%漲跌幅制度之樣本內結果；原始上漲率36.8%不是偏空方向命中率，故Win Rate維持缺值；Global FDR未通過；無untouched OOS；非可交易放空alpha"
@@ -10315,7 +10315,7 @@
             "activation_ready": true,
             "daily_evaluation_ready": true,
             "formal_vote_eligible": true,
-            "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+            "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
             "plain_definition": "外資期貨部位三日變化位於研究確認區間。",
             "market_mechanism": "期貨未平倉部位反映法人風險方向與價格發現。",
             "risks": "post-selection；尚無 untouched out-of-sample 驗證"
@@ -10376,7 +10376,7 @@
             "activation_ready": true,
             "daily_evaluation_ready": true,
             "formal_vote_eligible": true,
-            "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+            "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
             "plain_definition": "外資期貨部位三日變化位於研究確認區間。",
             "market_mechanism": "期貨未平倉部位反映法人風險方向與價格發現。",
             "risks": "post-selection；尚無 untouched out-of-sample 驗證"
@@ -10437,7 +10437,7 @@
             "activation_ready": true,
             "daily_evaluation_ready": true,
             "formal_vote_eligible": true,
-            "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+            "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
             "plain_definition": "外資期貨部位三日變化位於研究確認區間。",
             "market_mechanism": "期貨未平倉部位反映法人風險方向與價格發現。",
             "risks": "post-selection；尚無 untouched out-of-sample 驗證"
@@ -10498,7 +10498,7 @@
             "activation_ready": true,
             "daily_evaluation_ready": true,
             "formal_vote_eligible": false,
-            "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+            "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
             "plain_definition": "外資期貨部位三日變化位於研究確認區間。",
             "market_mechanism": "期貨未平倉部位反映法人風險方向與價格發現。",
             "risks": "relative-only evidence；絕對平均報酬非負；不得說成保證下跌"
@@ -10561,7 +10561,7 @@
             "activation_ready": true,
             "daily_evaluation_ready": true,
             "formal_vote_eligible": true,
-            "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+            "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
             "plain_definition": "外資期貨部位三日變化位於研究確認區間。",
             "market_mechanism": "期貨未平倉部位反映法人風險方向與價格發現。",
             "risks": "post-selection；尚無 untouched out-of-sample 驗證"
@@ -10622,7 +10622,7 @@
             "activation_ready": true,
             "daily_evaluation_ready": true,
             "formal_vote_eligible": true,
-            "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+            "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
             "plain_definition": "外資期貨部位三日變化位於研究確認區間。",
             "market_mechanism": "期貨未平倉部位反映法人風險方向與價格發現。",
             "risks": "post-selection；尚無 untouched out-of-sample 驗證"
@@ -10683,7 +10683,7 @@
             "activation_ready": true,
             "daily_evaluation_ready": true,
             "formal_vote_eligible": true,
-            "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+            "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
             "plain_definition": "外資期貨部位三日變化位於研究確認區間。",
             "market_mechanism": "期貨未平倉部位反映法人風險方向與價格發現。",
             "risks": "post-selection；尚無 untouched out-of-sample 驗證"
@@ -10744,7 +10744,7 @@
             "activation_ready": true,
             "daily_evaluation_ready": true,
             "formal_vote_eligible": false,
-            "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+            "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
             "plain_definition": "外資期貨部位三日變化位於研究確認區間。",
             "market_mechanism": "期貨未平倉部位反映法人風險方向與價格發現。",
             "risks": "relative-only evidence；絕對平均報酬非負；不得說成保證下跌"
@@ -10815,7 +10815,7 @@
             "activation_ready": true,
             "daily_evaluation_ready": true,
             "formal_vote_eligible": true,
-            "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+            "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
             "plain_definition": "外資期貨部位三日變化位於研究確認區間。",
             "market_mechanism": "期貨未平倉部位反映法人風險方向與價格發現。",
             "risks": "研究相對基準為同條件非訊號組(mean_diff_vs_nongroup)；in-sample非OOS，勿視為必然下跌"
@@ -10878,7 +10878,7 @@
             "activation_ready": true,
             "daily_evaluation_ready": true,
             "formal_vote_eligible": true,
-            "calculation_timestamp": "2026-12-17T20:13:39.966002+08:00",
+            "calculation_timestamp": "2026-12-18T02:05:52.958058+08:00",
             "plain_definition": "外資期貨部位三日變化位於研究確認區間。",
             "market_mechanism": "期貨未平倉部位反映法人風險方向與價格發現。",
             "risks": "研究相對基準為同條件非訊號組(mean_diff_vs_nongroup)；in-sample非OOS，勿視為必然下跌"
