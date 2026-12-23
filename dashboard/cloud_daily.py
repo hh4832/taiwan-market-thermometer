@@ -23,6 +23,8 @@ from dashboard.finlab_auth import authenticate_finlab_headless
 from dashboard.google_sheet_service import append_run_log, connect_sheet, sync_daily_signal
 from dashboard.google_sheet_service import connect_spot_sheet, sync_spot_signals
 from dashboard.google_sheet_service import (
+    connect_research_validation_sheet,
+    sync_research_validation,
     append_run_audit,
     connect_vnext_sheets,
     connect_live_track_record_sheet,
@@ -35,6 +37,7 @@ from dashboard.observability import PipelineProgress
 from dashboard.options_service import load_live_options
 from dashboard.run_manifest import RunManifest
 from dashboard.signal_engine import events_frame, events_from_frame, production_evaluation, production_events
+from dashboard.research_validation import build_research_validation
 from dashboard.signal_ledger import build_signal_ledger
 from dashboard.report_analytics import build_live_track_record
 from dashboard.spot_flow_service import load_live_spot_flow
@@ -115,7 +118,7 @@ def build_snapshot(
 
 def run() -> int:
     configure_logging()
-    progress = PipelineProgress(total=28, label="CLOUD_DAILY", emit=logging.info)
+    progress = PipelineProgress(total=31, label="CLOUD_DAILY", emit=logging.info)
     sender = os.getenv("GMAIL_SENDER", "").strip()
     recipients = os.getenv("EMAIL_RECIPIENTS", "").strip()
     password = os.getenv("GMAIL_APP_PASSWORD", "").replace(" ", "")
@@ -318,6 +321,37 @@ def run() -> int:
             live_track_sheet,
             live_track_frame,
         )
+        # Research evidence is optional: its failure must stay visible in the log and
+        # report but cannot fail a valid formal forecast.
+        research_validation = None
+        research_note = "research_validation 未更新"
+        try:
+            research_validation = progress.run(
+                "Build research outcome tracking",
+                build_research_validation,
+                ledger,
+                adjusted_open,
+                adjusted_close,
+                sessions,
+                as_of_date=data_date,
+            )
+            progress.diagnostic(
+                "research_validation",
+                rows=len(research_validation),
+                **{key.lower(): int(value) for key, value in research_validation["outcome"].value_counts().items()},
+            )
+            research_sheet = progress.run(
+                "Connect research_validation sheet",
+                connect_research_validation_sheet,
+                required_env("GOOGLE_SHEET_ID"),
+                required_env("GOOGLE_SERVICE_ACCOUNT_JSON"),
+            )
+            research_rows = progress.run(
+                "Sync research_validation sheet", sync_research_validation, research_sheet, research_validation
+            )
+            research_note = f"research_validation {research_rows} 列"
+        except Exception as exc:
+            logging.warning("Optional research validation failed: %s: %s", type(exc).__name__, exc)
         calendar_rows = progress.run(
             "Sync target-date forecast calendar", sync_forecast_calendar, calendar_sheet, target_calendar, run_id, git_commit
         )
@@ -327,7 +361,7 @@ def run() -> int:
             f"Google Sheet：{sync_result.action}；"
             f"本次補登未來報酬 {sync_result.updated_outcomes} 格；"
             f"法人現貨證據 {spot_rows} 列；signal_events {event_rows} 列；calendar {calendar_rows} 列；"
-            f"live_track_record {live_track_rows} 列。"
+            f"live_track_record {live_track_rows} 列；{research_note}。"
         )
         archive_folder = progress.run(
             "Archive immutable run outputs",
@@ -335,6 +369,7 @@ def run() -> int:
             Path("outputs/runs"), run_id, event_table, calendar, manifest,
             history_events=events_frame(ledger), target_calendar=target_calendar,
             historical_validation=historical_validation,
+            research_validation=research_validation,
         )
         manifest.stage_status["archive"] = "SUCCESS"
         if manifest.finalize() != "SUCCESS":
@@ -416,6 +451,7 @@ def run() -> int:
                 spreadsheet_url=getattr(signal_sheet.spreadsheet, "url", ""),
                 sheet_write_note=sheet_note,
                 market_health=market_health,
+                research_validation=research_validation,
             )
 
             def send_optional_report() -> None:

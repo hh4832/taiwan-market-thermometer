@@ -21,6 +21,7 @@ from dashboard.options_service import load_live_options
 from dashboard.trading_calendar import extend_future_sessions
 from dashboard.spot_flow_service import SpotFlowReport, load_live_spot_flow
 from dashboard.email_service import EmailSettings, send_gmail, simple_html
+from dashboard.research_validation import research_performance_lines
 from dashboard.signal_engine import SignalEvent
 from dashboard.report_analytics import (
     build_episode_index,
@@ -395,6 +396,7 @@ def build_vnext_report(
     spreadsheet_url: str = "",
     sheet_write_note: str = "",
     market_health: dict | None = None,
+    research_validation: pd.DataFrame | None = None,
 ) -> tuple[str, str, str]:
     """Render the four-section email from canonical presentation projections."""
     if pipeline_status != "SUCCESS":
@@ -552,6 +554,8 @@ def build_vnext_report(
         f"最近 20 筆方向命中率：{recent_hits}/{len(recent20)}（HIT/N）；全部：{hit_n}/{valid_n}（HIT/N）。",
         f"驗證涵蓋目標日期：{coverage}；BACKFILL 與 PRODUCTION 已分列。",
     ]
+    if research_validation is not None:
+        section4.extend(research_performance_lines(research_validation))
 
     if market_health is not None:
         section4.extend(email_performance_lines(market_health))

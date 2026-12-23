@@ -15,6 +15,7 @@ EVENT_SHEET = "signal_events"
 CALENDAR_SHEET = "forecast_calendar"
 RUN_AUDIT_SHEET = "run_audit"
 LIVE_TRACK_RECORD_SHEET = "live_track_record"
+RESEARCH_VALIDATION_SHEET = "research_validation"
 HORIZONS = (1, 2, 3, 5, 10, 20)
 
 SIGNAL_HEADERS = [
@@ -154,6 +155,19 @@ def connect_live_track_record_sheet(sheet_id: str, service_account_secret: str) 
         client.open_by_key(sheet_id.strip()),
         LIVE_TRACK_RECORD_SHEET,
         LIVE_TRACK_RECORD_HEADERS,
+    )
+
+
+def connect_research_validation_sheet(sheet_id: str, service_account_secret: str) -> Any:
+    import gspread
+
+    from .research_validation import RESEARCH_VALIDATION_COLUMNS
+
+    client = gspread.service_account_from_dict(_credential_dict(service_account_secret))
+    return _worksheet(
+        client.open_by_key(sheet_id.strip()),
+        RESEARCH_VALIDATION_SHEET,
+        RESEARCH_VALIDATION_COLUMNS,
     )
 
 
@@ -307,6 +321,13 @@ def sync_live_track_record(sheet: Any, frame: pd.DataFrame) -> int:
         LIVE_TRACK_RECORD_HEADERS,
         rows,
         ("signal_id", "episode_start"),
+    )
+
+
+def sync_research_validation(sheet: Any, frame: pd.DataFrame) -> int:
+    """Upsert outcomes; rows only grow or mature, so no destructive clear is needed."""
+    return _upsert_long_table(
+        sheet, list(frame.columns), frame.to_dict("records"), ("signal_date", "signal_id", "horizon"),
     )
 
 
