@@ -56,3 +56,32 @@ def build_conclusion(
     if foreign_extreme_low:
         return Conclusion("短中期偏保守", "外資極端往空方移動", "市場尚未進入極端反彈區。", "歷史負向差異可能延續至5至20日。", "降低追價，等待部位壓力緩解。", warning, "中")
     return Conclusion("短線偏保守", "外資偏空，且沒有超跌條件", "市場尚未進入極端反彈區。", "外資期貨往空方移動，主要作為隔日方向參考。", "降低追價，維持風險控制。", warning, "中")
+
+
+def formal_vote_state(bullish: int | None, bearish: int | None, *, available: bool, ledger_complete: bool) -> str:
+    """Headline state from formal votes only.
+
+    Research evidence and the legacy single-day futures rule never enter here.
+    Labels describe the vote count; they are not a probability or a recommendation.
+    """
+    if not available or bullish is None or bearish is None:
+        return "資料不足／暫不判讀"
+    if not ledger_complete:
+        return "歷史 ledger 不完整／暫不判讀"
+    if bullish == 0 and bearish == 0:
+        return "無正式訊號"
+    if bullish == bearish:
+        return "多空抵銷，無明確方向"
+    return "正式票偏多" if bullish > bearish else "正式票偏空"
+
+
+def legacy_futures_note(foreign_score: object) -> str | None:
+    """One-day futures rule kept as a non-voting footnote (same 40/60 cut-offs)."""
+    try:
+        score = float(foreign_score)  # type: ignore[arg-type]
+    except (TypeError, ValueError):
+        return None
+    if not math.isfinite(score):
+        return None
+    side = "偏多方" if score > 60 else "偏空方" if score < 40 else "中性"
+    return f"附註（不計票）：外資期貨單日變化{side}（252日 PR {score:.1f}）"

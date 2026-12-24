@@ -14,6 +14,7 @@ import pandas as pd
 from dashboard.data_service import load_live_0050_prices, load_live_breadth, load_live_futures
 from dashboard.market_health import safe_market_health, email_health_lines, email_performance_lines
 from dashboard.canonical_pipeline import build_canonical_events
+from dashboard.conclusion_engine import formal_vote_state, legacy_futures_note
 from dashboard.forecast_calendar import build_forecast_calendar
 from dashboard.forecast_presentation import build_forecast_presentation
 from dashboard.historical_validation import empty_historical_validation
@@ -101,6 +102,42 @@ def _canonical_direction(record: Mapping[str, object]) -> str:
         str(record.get("evidence_scope") or "absolute"),
     )
     return {"多": "偏多", "空": "偏空"}.get(label, label)
+
+
+def _research_tendency(
+    records: list[Mapping[str, object]], bullish: int | None, bearish: int | None
+) -> list[str]:
+    """Describe research evidence for the target day without turning it into votes.
+
+    One class is one economic signal, direction and scope; several vintages or
+    horizons maturing on the same day are shown as a record count, not as votes.
+    """
+    classes: dict[tuple[str, str], dict[str, list[int]]] = {}
+    absolute: set[str] = set()
+    for record in records:
+        if record.get("formal_vote_eligible"):
+            continue
+        direction = _canonical_direction(record)
+        key = (str(record.get("evidence_scope") or "absolute"), direction)
+        if key[0] != "relative":
+            absolute.add(str(record.get("canonical_direction") or ""))
+        name = _clean_text(record.get("signal_identity"))
+        members = classes.setdefault(key, {})
+        # Same display name can cover distinct hypotheses, so count by economic id.
+        members.setdefault(f"{record.get('economic_signal_id')}\t{name}", [0])[0] += 1
+    if not classes:
+        return ["研究傾向（不計票）：無"]
+    parts = []
+    for (_scope, direction), members in sorted(classes.items()):
+        detail = "、".join(f"{key.split(chr(9), 1)[1]} {count[0]} 筆" for key, count in sorted(members.items()))
+        parts.append(f"{direction} {len(members)} 類（{detail}）")
+    lines = ["研究傾向（不計票）：" + "；".join(parts)]
+    if bullish is not None and bearish is not None and bullish != bearish:
+        opposite = "bearish" if bullish > bearish else "bullish"
+        # Relative evidence is not an up/down call, so it cannot contradict votes.
+        if opposite in absolute:
+            lines.append("研究訊號不一致：有絕對方向研究訊號與正式淨票相反；不改變正式結論。")
+    return lines
 
 
 def _event_stats(
@@ -436,7 +473,15 @@ def build_vnext_report(
     )
 
     section1 = [f"資料日：{_short_date(data_date)}｜下一交易日 Target Date：{_short_date(target_date)}"]
-    state = _clean_text((snapshot or {}).get("overall_state"))
+    state = formal_vote_state(
+        production_bull, production_bear,
+        available=projection_available, ledger_complete=ledger_complete,
+    )
+    legacy_note = legacy_futures_note((snapshot or {}).get("foreign_direction_score"))
+    research_lines = (
+        _research_tendency(list(next_view.get("signals", [])), production_bull, production_bear)
+        if projection_available else ["研究傾向（不計票）：—（資料不可用）"]
+    )
     if projection_available and production_bull is not None and production_bear is not None:
         bull, bear = int(production_bull), int(production_bear)
         vote_line = f"正式票：{bull} 多／{bear} 空｜淨票 {bull - bear:+d}"
@@ -448,6 +493,8 @@ def build_vnext_report(
     section1.extend([
         f"市場狀態：{state}",
         vote_line,
+        *research_lines,
+        *([legacy_note] if legacy_note else []),
         f"0050：距 60 日高點 {_report_pct(prices['distance_from_60d_high'])}｜MA60 {_clean_text(prices['vs_ma60'])}｜MA120 {_clean_text(prices['vs_ma120'])}",
         f"今日新觸發研究訊號類別：{'—' if today_incomplete else research_class_count}",
     ])
