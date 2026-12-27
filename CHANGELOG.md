@@ -1,5 +1,11 @@
 # 版本紀錄
 
+## 未發版 — 2026-12-27
+
+- 修正`daily_signals.data_status`：改與「應有的最新交易日」比較，不再與執行當下的日期比較。備援排程常延到隔日凌晨才執行，先前會把完整資料覆寫成「資料日期未齊」。
+- 此欄位僅供顯示，未參與訊號、票數、預測日曆或績效計算；canonical research rules 不變。
+- 已知缺口：2026-12-03、2026-12-04 因官方休市日曆長度不足而執行失敗，`daily_signals`缺這兩列；`signal_events`已於12-07以BACKFILL補齊（各67筆）。
+
 ## v2.0.0 — 2026-09-30
 
 - 建立 canonical research registry，遷移市場廣度、期貨、法人現貨與融資融券 master summary，保留 RETAINED／RETEST／REJECTED 與完整 provenance。
