@@ -93,11 +93,13 @@ def build_snapshot(
         fdate,
         float(brow.get("coverage_ratio", float("nan"))),
     )
-    today = now.astimezone(TAIPEI).date()
+    # Compare with the latest published session, not the wall-clock date: the
+    # GitHub fallback run often starts after midnight for the same data date.
+    expected = expected_latest_trading_date(now, close.index).date()
     return {
         "data_date": bdate.isoformat(),
         "recorded_at_taipei": now.astimezone(TAIPEI).isoformat(),
-        "data_status": "資料完成" if bdate == today else "資料日期未齊",
+        "data_status": "資料完成" if bdate == expected else "資料日期未齊",
         "overall_state": conclusion.overall_state,
         "headline": conclusion.headline,
         "reference_action": conclusion.reference_action,
