@@ -2,13 +2,13 @@
   "schema_version": "1.1",
   "provenance": {
     "data_date": "2026-12-29",
-    "calculation_timestamp": "2026-12-29T20:13:59.569783+08:00",
-    "run_id": "20261229T201359+0800_52518065978",
-    "git_commit": "079b04a315e6fe27f373228993db868e7d66b4d3",
+    "calculation_timestamp": "2026-12-30T04:30:17.644004+08:00",
+    "run_id": "20261230T043017+0800_52607426570",
+    "git_commit": "fdfab731cfc6021a8b9cbad498f4a1c0c40c0739",
     "pipeline_status": "SUCCESS",
     "evaluation_result": "SIGNALS_PRESENT",
     "freshness": "FRESH",
-    "generated_at": "2026-12-29T20:13:59.569783+08:00"
+    "generated_at": "2026-12-30T04:30:17.644004+08:00"
   },
   "forecast_calendar": [
     {
@@ -605,7 +605,7 @@
       "activation_ready": true,
       "daily_evaluation_ready": true,
       "formal_vote_eligible": true,
-      "calculation_timestamp": "2026-12-29T20:13:59.569783+08:00",
+      "calculation_timestamp": "2026-12-30T04:30:17.644004+08:00",
       "plain_definition": "每日漲幅至少5%的有效股票比例之五日平均，位於前126個完整歷史觀察值的PR60–80。",
       "market_mechanism": "中度偏強且持續的強漲廣度，歷史上與短期延續相關；此關係非單調。",
       "risks": "2015年後10%漲跌幅制度之樣本內結果；2015年前後效果方向可能不同；Global FDR未通過；訊號重疊且無untouched OOS"
@@ -666,7 +666,7 @@
       "activation_ready": true,
       "daily_evaluation_ready": true,
       "formal_vote_eligible": true,
-      "calculation_timestamp": "2026-12-29T20:13:59.569783+08:00",
+      "calculation_timestamp": "2026-12-30T04:30:17.644004+08:00",
       "plain_definition": "每日漲幅至少5%的有效股票比例之五日平均，位於前126個完整歷史觀察值的PR60–80。",
       "market_mechanism": "中度偏強且持續的強漲廣度，歷史上與短期延續相關；此關係非單調。",
       "risks": "2015年後10%漲跌幅制度之樣本內結果；2015年前後效果方向可能不同；Global FDR未通過；訊號重疊且無untouched OOS"
@@ -729,7 +729,7 @@
       "activation_ready": true,
       "daily_evaluation_ready": true,
       "formal_vote_eligible": true,
-      "calculation_timestamp": "2026-12-29T20:13:59.569783+08:00",
+      "calculation_timestamp": "2026-12-30T04:30:17.644004+08:00",
       "plain_definition": "每日漲幅至少5%的有效股票比例之五日平均，位於前126個完整歷史觀察值的PR60–80。",
       "market_mechanism": "中度偏強且持續的強漲廣度，歷史上與短期延續相關；此關係非單調。",
       "risks": "2015年後10%漲跌幅制度之樣本內結果；2015年前後效果方向可能不同；Global FDR未通過；訊號重疊且無untouched OOS"
@@ -790,7 +790,7 @@
       "activation_ready": true,
       "daily_evaluation_ready": true,
       "formal_vote_eligible": true,
-      "calculation_timestamp": "2026-12-29T20:13:59.569783+08:00",
+      "calculation_timestamp": "2026-12-30T04:30:17.644004+08:00",
       "plain_definition": "每日漲幅至少5%的有效股票比例之五日平均，位於前126個完整歷史觀察值的PR60–80。",
       "market_mechanism": "中度偏強且持續的強漲廣度，歷史上與短期延續相關；此關係非單調。",
       "risks": "2015年後10%漲跌幅制度之樣本內結果；2015年前後效果方向可能不同；Global FDR未通過；訊號重疊且無untouched OOS"
@@ -851,7 +851,7 @@
       "activation_ready": false,
       "daily_evaluation_ready": true,
       "formal_vote_eligible": false,
-      "calculation_timestamp": "2026-12-29T20:13:59.569783+08:00",
+      "calculation_timestamp": "2026-12-30T04:30:17.644004+08:00",
       "plain_definition": "Put 相對 Call 成交量比的 W120 百分位位於歷史高檔（>95）。",
       "market_mechanism": "Put 相對 Call 成交量比例偏高，可能反映避險需求、風險認知或不同方向交易需求；目前無法確認交易者的真正動機，也不能解讀為大量主動買 Put。",
       "risks": "RETEST；短歷史、訊號重疊與 regime 依賴尚待 prospective OOS；不得計入正式票數"
@@ -912,7 +912,7 @@
       "activation_ready": false,
       "daily_evaluation_ready": true,
       "formal_vote_eligible": false,
-      "calculation_timestamp": "2026-12-29T20:13:59.569783+08:00",
+      "calculation_timestamp": "2026-12-30T04:30:17.644004+08:00",
       "plain_definition": "Put 相對 Call 成交量比的 W120 百分位位於歷史高檔（>95）。",
       "market_mechanism": "Put 相對 Call 成交量比例偏高，可能反映避險需求、風險認知或不同方向交易需求；目前無法確認交易者的真正動機，也不能解讀為大量主動買 Put。",
       "risks": "RETEST；短歷史、訊號重疊與 regime 依賴尚待 prospective OOS；不得計入正式票數"
@@ -973,7 +973,7 @@
       "activation_ready": false,
       "daily_evaluation_ready": true,
       "formal_vote_eligible": false,
-      "calculation_timestamp": "2026-12-29T20:13:59.569783+08:00",
+      "calculation_timestamp": "2026-12-30T04:30:17.644004+08:00",
       "plain_definition": "Put 相對 Call 成交量比的 W120 百分位位於歷史高檔（>95）。",
       "market_mechanism": "Put 相對 Call 成交量比例偏高，可能反映避險需求、風險認知或不同方向交易需求；目前無法確認交易者的真正動機，也不能解讀為大量主動買 Put。",
       "risks": "RETEST；短歷史、訊號重疊與 regime 依賴尚待 prospective OOS；不得計入正式票數"
@@ -1034,7 +1034,7 @@
       "activation_ready": false,
       "daily_evaluation_ready": true,
       "formal_vote_eligible": false,
-      "calculation_timestamp": "2026-12-29T20:13:59.569783+08:00",
+      "calculation_timestamp": "2026-12-30T04:30:17.644004+08:00",
       "plain_definition": "Put 相對 Call 成交量比的 W252 百分位位於歷史高檔（>95）。",
       "market_mechanism": "Put 相對 Call 成交量比例偏高，可能反映避險需求、風險認知或不同方向交易需求；目前無法確認交易者的真正動機，也不能解讀為大量主動買 Put。",
       "risks": "RETEST；短歷史、訊號重疊與 regime 依賴尚待 prospective OOS；不得計入正式票數"
@@ -8445,7 +8445,7 @@
             "activation_ready": true,
             "daily_evaluation_ready": true,
             "formal_vote_eligible": true,
-            "calculation_timestamp": "2026-12-29T20:13:59.569783+08:00",
+            "calculation_timestamp": "2026-12-30T04:30:17.644004+08:00",
             "plain_definition": "每日漲幅至少5%的有效股票比例之五日平均，位於前126個完整歷史觀察值的PR60–80。",
             "market_mechanism": "中度偏強且持續的強漲廣度，歷史上與短期延續相關；此關係非單調。",
             "risks": "2015年後10%漲跌幅制度之樣本內結果；2015年前後效果方向可能不同；Global FDR未通過；訊號重疊且無untouched OOS"
@@ -8506,7 +8506,7 @@
             "activation_ready": false,
             "daily_evaluation_ready": true,
             "formal_vote_eligible": false,
-            "calculation_timestamp": "2026-12-29T20:13:59.569783+08:00",
+            "calculation_timestamp": "2026-12-30T04:30:17.644004+08:00",
             "plain_definition": "Put 相對 Call 成交量比的 W120 百分位位於歷史高檔（>95）。",
             "market_mechanism": "Put 相對 Call 成交量比例偏高，可能反映避險需求、風險認知或不同方向交易需求；目前無法確認交易者的真正動機，也不能解讀為大量主動買 Put。",
             "risks": "RETEST；短歷史、訊號重疊與 regime 依賴尚待 prospective OOS；不得計入正式票數"
@@ -8577,7 +8577,7 @@
                 "activation_ready": true,
                 "daily_evaluation_ready": true,
                 "formal_vote_eligible": true,
-                "calculation_timestamp": "2026-12-29T20:13:59.569783+08:00",
+                "calculation_timestamp": "2026-12-30T04:30:17.644004+08:00",
                 "plain_definition": "每日漲幅至少5%的有效股票比例之五日平均，位於前126個完整歷史觀察值的PR60–80。",
                 "market_mechanism": "中度偏強且持續的強漲廣度，歷史上與短期延續相關；此關係非單調。",
                 "risks": "2015年後10%漲跌幅制度之樣本內結果；2015年前後效果方向可能不同；Global FDR未通過；訊號重疊且無untouched OOS"
@@ -8640,7 +8640,7 @@
                 "activation_ready": true,
                 "daily_evaluation_ready": true,
                 "formal_vote_eligible": true,
-                "calculation_timestamp": "2026-12-29T20:13:59.569783+08:00",
+                "calculation_timestamp": "2026-12-30T04:30:17.644004+08:00",
                 "plain_definition": "每日漲幅至少5%的有效股票比例之五日平均，位於前126個完整歷史觀察值的PR60–80。",
                 "market_mechanism": "中度偏強且持續的強漲廣度，歷史上與短期延續相關；此關係非單調。",
                 "risks": "2015年後10%漲跌幅制度之樣本內結果；2015年前後效果方向可能不同；Global FDR未通過；訊號重疊且無untouched OOS"
@@ -8701,7 +8701,7 @@
                 "activation_ready": true,
                 "daily_evaluation_ready": true,
                 "formal_vote_eligible": true,
-                "calculation_timestamp": "2026-12-29T20:13:59.569783+08:00",
+                "calculation_timestamp": "2026-12-30T04:30:17.644004+08:00",
                 "plain_definition": "每日漲幅至少5%的有效股票比例之五日平均，位於前252個完整歷史觀察值的PR60–80。",
                 "market_mechanism": "中度偏強且持續的強漲廣度，歷史上與短期延續相關；此關係非單調。",
                 "risks": "2015年後10%漲跌幅制度之樣本內結果；2015年前後效果方向可能不同；Global FDR未通過；訊號重疊且無untouched OOS"
@@ -8772,7 +8772,7 @@
                 "activation_ready": false,
                 "daily_evaluation_ready": true,
                 "formal_vote_eligible": false,
-                "calculation_timestamp": "2026-12-29T20:13:59.569783+08:00",
+                "calculation_timestamp": "2026-12-30T04:30:17.644004+08:00",
                 "plain_definition": "Put 相對 Call 成交量比的 W120 百分位位於歷史高檔（>95）。",
                 "market_mechanism": "Put 相對 Call 成交量比例偏高，可能反映避險需求、風險認知或不同方向交易需求；目前無法確認交易者的真正動機，也不能解讀為大量主動買 Put。",
                 "risks": "RETEST；短歷史、訊號重疊與 regime 依賴尚待 prospective OOS；不得計入正式票數"
@@ -8835,7 +8835,7 @@
                 "activation_ready": false,
                 "daily_evaluation_ready": true,
                 "formal_vote_eligible": false,
-                "calculation_timestamp": "2026-12-29T20:13:59.569783+08:00",
+                "calculation_timestamp": "2026-12-30T04:30:17.644004+08:00",
                 "plain_definition": "Put 相對 Call 成交量比的 W120 百分位位於歷史高檔（>95）。",
                 "market_mechanism": "Put 相對 Call 成交量比例偏高，可能反映避險需求、風險認知或不同方向交易需求；目前無法確認交易者的真正動機，也不能解讀為大量主動買 Put。",
                 "risks": "RETEST；短歷史、訊號重疊與 regime 依賴尚待 prospective OOS；不得計入正式票數"
@@ -8896,7 +8896,7 @@
                 "activation_ready": false,
                 "daily_evaluation_ready": true,
                 "formal_vote_eligible": false,
-                "calculation_timestamp": "2026-12-29T20:13:59.569783+08:00",
+                "calculation_timestamp": "2026-12-30T04:30:17.644004+08:00",
                 "plain_definition": "Put 相對 Call 成交量比的 W252 百分位位於歷史高檔（>95）。",
                 "market_mechanism": "Put 相對 Call 成交量比例偏高，可能反映避險需求、風險認知或不同方向交易需求；目前無法確認交易者的真正動機，也不能解讀為大量主動買 Put。",
                 "risks": "RETEST；短歷史、訊號重疊與 regime 依賴尚待 prospective OOS；不得計入正式票數"
@@ -8974,7 +8974,7 @@
             "activation_ready": true,
             "daily_evaluation_ready": true,
             "formal_vote_eligible": true,
-            "calculation_timestamp": "2026-12-29T20:13:59.569783+08:00",
+            "calculation_timestamp": "2026-12-30T04:30:17.644004+08:00",
             "plain_definition": "每日漲幅至少5%的有效股票比例之五日平均，位於前126個完整歷史觀察值的PR60–80。",
             "market_mechanism": "中度偏強且持續的強漲廣度，歷史上與短期延續相關；此關係非單調。",
             "risks": "2015年後10%漲跌幅制度之樣本內結果；2015年前後效果方向可能不同；Global FDR未通過；訊號重疊且無untouched OOS"
@@ -9035,7 +9035,7 @@
             "activation_ready": false,
             "daily_evaluation_ready": true,
             "formal_vote_eligible": false,
-            "calculation_timestamp": "2026-12-29T20:13:59.569783+08:00",
+            "calculation_timestamp": "2026-12-30T04:30:17.644004+08:00",
             "plain_definition": "Put 相對 Call 成交量比的 W120 百分位位於歷史高檔（>95）。",
             "market_mechanism": "Put 相對 Call 成交量比例偏高，可能反映避險需求、風險認知或不同方向交易需求；目前無法確認交易者的真正動機，也不能解讀為大量主動買 Put。",
             "risks": "RETEST；短歷史、訊號重疊與 regime 依賴尚待 prospective OOS；不得計入正式票數"
@@ -9106,7 +9106,7 @@
                 "activation_ready": true,
                 "daily_evaluation_ready": true,
                 "formal_vote_eligible": true,
-                "calculation_timestamp": "2026-12-29T20:13:59.569783+08:00",
+                "calculation_timestamp": "2026-12-30T04:30:17.644004+08:00",
                 "plain_definition": "每日漲幅至少5%的有效股票比例之五日平均，位於前126個完整歷史觀察值的PR60–80。",
                 "market_mechanism": "中度偏強且持續的強漲廣度，歷史上與短期延續相關；此關係非單調。",
                 "risks": "2015年後10%漲跌幅制度之樣本內結果；2015年前後效果方向可能不同；Global FDR未通過；訊號重疊且無untouched OOS"
@@ -9169,7 +9169,7 @@
                 "activation_ready": true,
                 "daily_evaluation_ready": true,
                 "formal_vote_eligible": true,
-                "calculation_timestamp": "2026-12-29T20:13:59.569783+08:00",
+                "calculation_timestamp": "2026-12-30T04:30:17.644004+08:00",
                 "plain_definition": "每日漲幅至少5%的有效股票比例之五日平均，位於前126個完整歷史觀察值的PR60–80。",
                 "market_mechanism": "中度偏強且持續的強漲廣度，歷史上與短期延續相關；此關係非單調。",
                 "risks": "2015年後10%漲跌幅制度之樣本內結果；2015年前後效果方向可能不同；Global FDR未通過；訊號重疊且無untouched OOS"
@@ -9240,7 +9240,7 @@
                 "activation_ready": false,
                 "daily_evaluation_ready": true,
                 "formal_vote_eligible": false,
-                "calculation_timestamp": "2026-12-29T20:13:59.569783+08:00",
+                "calculation_timestamp": "2026-12-30T04:30:17.644004+08:00",
                 "plain_definition": "Put 相對 Call 成交量比的 W120 百分位位於歷史高檔（>95）。",
                 "market_mechanism": "Put 相對 Call 成交量比例偏高，可能反映避險需求、風險認知或不同方向交易需求；目前無法確認交易者的真正動機，也不能解讀為大量主動買 Put。",
                 "risks": "RETEST；短歷史、訊號重疊與 regime 依賴尚待 prospective OOS；不得計入正式票數"
@@ -9303,7 +9303,7 @@
                 "activation_ready": false,
                 "daily_evaluation_ready": true,
                 "formal_vote_eligible": false,
-                "calculation_timestamp": "2026-12-29T20:13:59.569783+08:00",
+                "calculation_timestamp": "2026-12-30T04:30:17.644004+08:00",
                 "plain_definition": "Put 相對 Call 成交量比的 W120 百分位位於歷史高檔（>95）。",
                 "market_mechanism": "Put 相對 Call 成交量比例偏高，可能反映避險需求、風險認知或不同方向交易需求；目前無法確認交易者的真正動機，也不能解讀為大量主動買 Put。",
                 "risks": "RETEST；短歷史、訊號重疊與 regime 依賴尚待 prospective OOS；不得計入正式票數"
@@ -9364,7 +9364,7 @@
                 "activation_ready": false,
                 "daily_evaluation_ready": true,
                 "formal_vote_eligible": false,
-                "calculation_timestamp": "2026-12-29T20:13:59.569783+08:00",
+                "calculation_timestamp": "2026-12-30T04:30:17.644004+08:00",
                 "plain_definition": "Put 相對 Call 成交量比的 W252 百分位位於歷史高檔（>95）。",
                 "market_mechanism": "Put 相對 Call 成交量比例偏高，可能反映避險需求、風險認知或不同方向交易需求；目前無法確認交易者的真正動機，也不能解讀為大量主動買 Put。",
                 "risks": "RETEST；短歷史、訊號重疊與 regime 依賴尚待 prospective OOS；不得計入正式票數"
@@ -9425,7 +9425,7 @@
                 "activation_ready": false,
                 "daily_evaluation_ready": true,
                 "formal_vote_eligible": false,
-                "calculation_timestamp": "2026-12-29T20:13:59.569783+08:00",
+                "calculation_timestamp": "2026-12-30T04:30:17.644004+08:00",
                 "plain_definition": "Put 相對 Call 成交量比的 W60 百分位位於歷史高檔（>95）。",
                 "market_mechanism": "Put 相對 Call 成交量比例偏高，可能反映避險需求、風險認知或不同方向交易需求；目前無法確認交易者的真正動機，也不能解讀為大量主動買 Put。",
                 "risks": "RETEST；短歷史、訊號重疊與 regime 依賴尚待 prospective OOS；不得計入正式票數"
@@ -9503,7 +9503,7 @@
             "activation_ready": false,
             "daily_evaluation_ready": true,
             "formal_vote_eligible": false,
-            "calculation_timestamp": "2026-12-29T20:13:59.569783+08:00",
+            "calculation_timestamp": "2026-12-30T04:30:17.644004+08:00",
             "plain_definition": "Put 相對 Call 成交量比的 W120 百分位位於歷史高檔（>95）。",
             "market_mechanism": "Put 相對 Call 成交量比例偏高，可能反映避險需求、風險認知或不同方向交易需求；目前無法確認交易者的真正動機，也不能解讀為大量主動買 Put。",
             "risks": "RETEST；短歷史、訊號重疊與 regime 依賴尚待 prospective OOS；不得計入正式票數"
@@ -9574,7 +9574,7 @@
                 "activation_ready": false,
                 "daily_evaluation_ready": true,
                 "formal_vote_eligible": false,
-                "calculation_timestamp": "2026-12-29T20:13:59.569783+08:00",
+                "calculation_timestamp": "2026-12-30T04:30:17.644004+08:00",
                 "plain_definition": "Put 相對 Call 成交量比的 W120 百分位位於歷史高檔（>95）。",
                 "market_mechanism": "Put 相對 Call 成交量比例偏高，可能反映避險需求、風險認知或不同方向交易需求；目前無法確認交易者的真正動機，也不能解讀為大量主動買 Put。",
                 "risks": "RETEST；短歷史、訊號重疊與 regime 依賴尚待 prospective OOS；不得計入正式票數"
@@ -9637,7 +9637,7 @@
                 "activation_ready": false,
                 "daily_evaluation_ready": true,
                 "formal_vote_eligible": false,
-                "calculation_timestamp": "2026-12-29T20:13:59.569783+08:00",
+                "calculation_timestamp": "2026-12-30T04:30:17.644004+08:00",
                 "plain_definition": "Put 相對 Call 成交量比的 W120 百分位位於歷史高檔（>95）。",
                 "market_mechanism": "Put 相對 Call 成交量比例偏高，可能反映避險需求、風險認知或不同方向交易需求；目前無法確認交易者的真正動機，也不能解讀為大量主動買 Put。",
                 "risks": "RETEST；短歷史、訊號重疊與 regime 依賴尚待 prospective OOS；不得計入正式票數"
@@ -9698,7 +9698,7 @@
                 "activation_ready": false,
                 "daily_evaluation_ready": true,
                 "formal_vote_eligible": false,
-                "calculation_timestamp": "2026-12-29T20:13:59.569783+08:00",
+                "calculation_timestamp": "2026-12-30T04:30:17.644004+08:00",
                 "plain_definition": "Put 相對 Call 成交量比的 W252 百分位位於歷史高檔（>95）。",
                 "market_mechanism": "Put 相對 Call 成交量比例偏高，可能反映避險需求、風險認知或不同方向交易需求；目前無法確認交易者的真正動機，也不能解讀為大量主動買 Put。",
                 "risks": "RETEST；短歷史、訊號重疊與 regime 依賴尚待 prospective OOS；不得計入正式票數"
@@ -9759,7 +9759,7 @@
                 "activation_ready": false,
                 "daily_evaluation_ready": true,
                 "formal_vote_eligible": false,
-                "calculation_timestamp": "2026-12-29T20:13:59.569783+08:00",
+                "calculation_timestamp": "2026-12-30T04:30:17.644004+08:00",
                 "plain_definition": "Put 相對 Call 成交量比的 W60 百分位位於歷史高檔（>95）。",
                 "market_mechanism": "Put 相對 Call 成交量比例偏高，可能反映避險需求、風險認知或不同方向交易需求；目前無法確認交易者的真正動機，也不能解讀為大量主動買 Put。",
                 "risks": "RETEST；短歷史、訊號重疊與 regime 依賴尚待 prospective OOS；不得計入正式票數"
@@ -9820,7 +9820,7 @@
                 "activation_ready": false,
                 "daily_evaluation_ready": true,
                 "formal_vote_eligible": false,
-                "calculation_timestamp": "2026-12-29T20:13:59.569783+08:00",
+                "calculation_timestamp": "2026-12-30T04:30:17.644004+08:00",
                 "plain_definition": "Put 相對 Call 成交量比的 W756 百分位位於歷史高檔（>95）。",
                 "market_mechanism": "Put 相對 Call 成交量比例偏高，可能反映避險需求、風險認知或不同方向交易需求；目前無法確認交易者的真正動機，也不能解讀為大量主動買 Put。",
                 "risks": "RETEST；短歷史、訊號重疊與 regime 依賴尚待 prospective OOS；不得計入正式票數"
@@ -9898,7 +9898,7 @@
             "activation_ready": false,
             "daily_evaluation_ready": true,
             "formal_vote_eligible": false,
-            "calculation_timestamp": "2026-12-29T20:13:59.569783+08:00",
+            "calculation_timestamp": "2026-12-30T04:30:17.644004+08:00",
             "plain_definition": "Put 相對 Call 成交量比的 W252 百分位位於歷史高檔（>95）。",
             "market_mechanism": "Put 相對 Call 成交量比例偏高，可能反映避險需求、風險認知或不同方向交易需求；目前無法確認交易者的真正動機，也不能解讀為大量主動買 Put。",
             "risks": "RETEST；短歷史、訊號重疊與 regime 依賴尚待 prospective OOS；不得計入正式票數"
@@ -9969,7 +9969,7 @@
                 "activation_ready": false,
                 "daily_evaluation_ready": true,
                 "formal_vote_eligible": false,
-                "calculation_timestamp": "2026-12-29T20:13:59.569783+08:00",
+                "calculation_timestamp": "2026-12-30T04:30:17.644004+08:00",
                 "plain_definition": "Put 相對 Call 成交量比的 W252 百分位位於歷史高檔（>95）。",
                 "market_mechanism": "Put 相對 Call 成交量比例偏高，可能反映避險需求、風險認知或不同方向交易需求；目前無法確認交易者的真正動機，也不能解讀為大量主動買 Put。",
                 "risks": "RETEST；短歷史、訊號重疊與 regime 依賴尚待 prospective OOS；不得計入正式票數"
@@ -10032,7 +10032,7 @@
                 "activation_ready": false,
                 "daily_evaluation_ready": true,
                 "formal_vote_eligible": false,
-                "calculation_timestamp": "2026-12-29T20:13:59.569783+08:00",
+                "calculation_timestamp": "2026-12-30T04:30:17.644004+08:00",
                 "plain_definition": "Put 相對 Call 成交量比的 W252 百分位位於歷史高檔（>95）。",
                 "market_mechanism": "Put 相對 Call 成交量比例偏高，可能反映避險需求、風險認知或不同方向交易需求；目前無法確認交易者的真正動機，也不能解讀為大量主動買 Put。",
                 "risks": "RETEST；短歷史、訊號重疊與 regime 依賴尚待 prospective OOS；不得計入正式票數"
@@ -10107,7 +10107,7 @@
             "activation_ready": true,
             "daily_evaluation_ready": true,
             "formal_vote_eligible": true,
-            "calculation_timestamp": "2026-12-29T20:13:59.569783+08:00",
+            "calculation_timestamp": "2026-12-30T04:30:17.644004+08:00",
             "plain_definition": "每日漲幅至少5%的有效股票比例之五日平均，位於前126個完整歷史觀察值的PR60–80。",
             "market_mechanism": "中度偏強且持續的強漲廣度，歷史上與短期延續相關；此關係非單調。",
             "risks": "2015年後10%漲跌幅制度之樣本內結果；2015年前後效果方向可能不同；Global FDR未通過；訊號重疊且無untouched OOS"
@@ -10168,7 +10168,7 @@
             "activation_ready": true,
             "daily_evaluation_ready": true,
             "formal_vote_eligible": true,
-            "calculation_timestamp": "2026-12-29T20:13:59.569783+08:00",
+            "calculation_timestamp": "2026-12-30T04:30:17.644004+08:00",
             "plain_definition": "每日漲幅至少5%的有效股票比例之五日平均，位於前126個完整歷史觀察值的PR60–80。",
             "market_mechanism": "中度偏強且持續的強漲廣度，歷史上與短期延續相關；此關係非單調。",
             "risks": "2015年後10%漲跌幅制度之樣本內結果；2015年前後效果方向可能不同；Global FDR未通過；訊號重疊且無untouched OOS"
@@ -10231,7 +10231,7 @@
             "activation_ready": true,
             "daily_evaluation_ready": true,
             "formal_vote_eligible": true,
-            "calculation_timestamp": "2026-12-29T20:13:59.569783+08:00",
+            "calculation_timestamp": "2026-12-30T04:30:17.644004+08:00",
             "plain_definition": "每日漲幅至少5%的有效股票比例之五日平均，位於前126個完整歷史觀察值的PR60–80。",
             "market_mechanism": "中度偏強且持續的強漲廣度，歷史上與短期延續相關；此關係非單調。",
             "risks": "2015年後10%漲跌幅制度之樣本內結果；2015年前後效果方向可能不同；Global FDR未通過；訊號重疊且無untouched OOS"
@@ -10292,7 +10292,7 @@
             "activation_ready": true,
             "daily_evaluation_ready": true,
             "formal_vote_eligible": true,
-            "calculation_timestamp": "2026-12-29T20:13:59.569783+08:00",
+            "calculation_timestamp": "2026-12-30T04:30:17.644004+08:00",
             "plain_definition": "每日漲幅至少5%的有效股票比例之五日平均，位於前252個完整歷史觀察值的PR60–80。",
             "market_mechanism": "中度偏強且持續的強漲廣度，歷史上與短期延續相關；此關係非單調。",
             "risks": "2015年後10%漲跌幅制度之樣本內結果；2015年前後效果方向可能不同；Global FDR未通過；訊號重疊且無untouched OOS"
@@ -10353,7 +10353,7 @@
             "activation_ready": true,
             "daily_evaluation_ready": true,
             "formal_vote_eligible": true,
-            "calculation_timestamp": "2026-12-29T20:13:59.569783+08:00",
+            "calculation_timestamp": "2026-12-30T04:30:17.644004+08:00",
             "plain_definition": "每日漲幅至少5%的有效股票比例之五日平均，位於前126個完整歷史觀察值的PR60–80。",
             "market_mechanism": "中度偏強且持續的強漲廣度，歷史上與短期延續相關；此關係非單調。",
             "risks": "2015年後10%漲跌幅制度之樣本內結果；2015年前後效果方向可能不同；Global FDR未通過；訊號重疊且無untouched OOS"
@@ -10424,7 +10424,7 @@
             "activation_ready": false,
             "daily_evaluation_ready": true,
             "formal_vote_eligible": false,
-            "calculation_timestamp": "2026-12-29T20:13:59.569783+08:00",
+            "calculation_timestamp": "2026-12-30T04:30:17.644004+08:00",
             "plain_definition": "Put 相對 Call 成交量比的 W120 百分位位於歷史高檔（>95）。",
             "market_mechanism": "Put 相對 Call 成交量比例偏高，可能反映避險需求、風險認知或不同方向交易需求；目前無法確認交易者的真正動機，也不能解讀為大量主動買 Put。",
             "risks": "RETEST；短歷史、訊號重疊與 regime 依賴尚待 prospective OOS；不得計入正式票數"
@@ -10485,7 +10485,7 @@
             "activation_ready": false,
             "daily_evaluation_ready": true,
             "formal_vote_eligible": false,
-            "calculation_timestamp": "2026-12-29T20:13:59.569783+08:00",
+            "calculation_timestamp": "2026-12-30T04:30:17.644004+08:00",
             "plain_definition": "Put 相對 Call 成交量比的 W120 百分位位於歷史高檔（>95）。",
             "market_mechanism": "Put 相對 Call 成交量比例偏高，可能反映避險需求、風險認知或不同方向交易需求；目前無法確認交易者的真正動機，也不能解讀為大量主動買 Put。",
             "risks": "RETEST；短歷史、訊號重疊與 regime 依賴尚待 prospective OOS；不得計入正式票數"
@@ -10546,7 +10546,7 @@
             "activation_ready": false,
             "daily_evaluation_ready": true,
             "formal_vote_eligible": false,
-            "calculation_timestamp": "2026-12-29T20:13:59.569783+08:00",
+            "calculation_timestamp": "2026-12-30T04:30:17.644004+08:00",
             "plain_definition": "Put 相對 Call 成交量比的 W120 百分位位於歷史高檔（>95）。",
             "market_mechanism": "Put 相對 Call 成交量比例偏高，可能反映避險需求、風險認知或不同方向交易需求；目前無法確認交易者的真正動機，也不能解讀為大量主動買 Put。",
             "risks": "RETEST；短歷史、訊號重疊與 regime 依賴尚待 prospective OOS；不得計入正式票數"
@@ -10607,7 +10607,7 @@
             "activation_ready": false,
             "daily_evaluation_ready": true,
             "formal_vote_eligible": false,
-            "calculation_timestamp": "2026-12-29T20:13:59.569783+08:00",
+            "calculation_timestamp": "2026-12-30T04:30:17.644004+08:00",
             "plain_definition": "Put 相對 Call 成交量比的 W252 百分位位於歷史高檔（>95）。",
             "market_mechanism": "Put 相對 Call 成交量比例偏高，可能反映避險需求、風險認知或不同方向交易需求；目前無法確認交易者的真正動機，也不能解讀為大量主動買 Put。",
             "risks": "RETEST；短歷史、訊號重疊與 regime 依賴尚待 prospective OOS；不得計入正式票數"
@@ -10670,7 +10670,7 @@
             "activation_ready": false,
             "daily_evaluation_ready": true,
             "formal_vote_eligible": false,
-            "calculation_timestamp": "2026-12-29T20:13:59.569783+08:00",
+            "calculation_timestamp": "2026-12-30T04:30:17.644004+08:00",
             "plain_definition": "Put 相對 Call 成交量比的 W120 百分位位於歷史高檔（>95）。",
             "market_mechanism": "Put 相對 Call 成交量比例偏高，可能反映避險需求、風險認知或不同方向交易需求；目前無法確認交易者的真正動機，也不能解讀為大量主動買 Put。",
             "risks": "RETEST；短歷史、訊號重疊與 regime 依賴尚待 prospective OOS；不得計入正式票數"
@@ -10731,7 +10731,7 @@
             "activation_ready": false,
             "daily_evaluation_ready": true,
             "formal_vote_eligible": false,
-            "calculation_timestamp": "2026-12-29T20:13:59.569783+08:00",
+            "calculation_timestamp": "2026-12-30T04:30:17.644004+08:00",
             "plain_definition": "Put 相對 Call 成交量比的 W252 百分位位於歷史高檔（>95）。",
             "market_mechanism": "Put 相對 Call 成交量比例偏高，可能反映避險需求、風險認知或不同方向交易需求；目前無法確認交易者的真正動機，也不能解讀為大量主動買 Put。",
             "risks": "RETEST；短歷史、訊號重疊與 regime 依賴尚待 prospective OOS；不得計入正式票數"
@@ -10792,7 +10792,7 @@
             "activation_ready": false,
             "daily_evaluation_ready": true,
             "formal_vote_eligible": false,
-            "calculation_timestamp": "2026-12-29T20:13:59.569783+08:00",
+            "calculation_timestamp": "2026-12-30T04:30:17.644004+08:00",
             "plain_definition": "Put 相對 Call 成交量比的 W120 百分位位於歷史高檔（>95）。",
             "market_mechanism": "Put 相對 Call 成交量比例偏高，可能反映避險需求、風險認知或不同方向交易需求；目前無法確認交易者的真正動機，也不能解讀為大量主動買 Put。",
             "risks": "RETEST；短歷史、訊號重疊與 regime 依賴尚待 prospective OOS；不得計入正式票數"
@@ -10853,7 +10853,7 @@
             "activation_ready": false,
             "daily_evaluation_ready": true,
             "formal_vote_eligible": false,
-            "calculation_timestamp": "2026-12-29T20:13:59.569783+08:00",
+            "calculation_timestamp": "2026-12-30T04:30:17.644004+08:00",
             "plain_definition": "Put 相對 Call 成交量比的 W252 百分位位於歷史高檔（>95）。",
             "market_mechanism": "Put 相對 Call 成交量比例偏高，可能反映避險需求、風險認知或不同方向交易需求；目前無法確認交易者的真正動機，也不能解讀為大量主動買 Put。",
             "risks": "RETEST；短歷史、訊號重疊與 regime 依賴尚待 prospective OOS；不得計入正式票數"
@@ -10914,7 +10914,7 @@
             "activation_ready": false,
             "daily_evaluation_ready": true,
             "formal_vote_eligible": false,
-            "calculation_timestamp": "2026-12-29T20:13:59.569783+08:00",
+            "calculation_timestamp": "2026-12-30T04:30:17.644004+08:00",
             "plain_definition": "Put 相對 Call 成交量比的 W60 百分位位於歷史高檔（>95）。",
             "market_mechanism": "Put 相對 Call 成交量比例偏高，可能反映避險需求、風險認知或不同方向交易需求；目前無法確認交易者的真正動機，也不能解讀為大量主動買 Put。",
             "risks": "RETEST；短歷史、訊號重疊與 regime 依賴尚待 prospective OOS；不得計入正式票數"
@@ -10975,7 +10975,7 @@
             "activation_ready": false,
             "daily_evaluation_ready": true,
             "formal_vote_eligible": false,
-            "calculation_timestamp": "2026-12-29T20:13:59.569783+08:00",
+            "calculation_timestamp": "2026-12-30T04:30:17.644004+08:00",
             "plain_definition": "Put 相對 Call 成交量比的 W120 百分位位於歷史高檔（>95）。",
             "market_mechanism": "Put 相對 Call 成交量比例偏高，可能反映避險需求、風險認知或不同方向交易需求；目前無法確認交易者的真正動機，也不能解讀為大量主動買 Put。",
             "risks": "RETEST；短歷史、訊號重疊與 regime 依賴尚待 prospective OOS；不得計入正式票數"
@@ -11036,7 +11036,7 @@
             "activation_ready": false,
             "daily_evaluation_ready": true,
             "formal_vote_eligible": false,
-            "calculation_timestamp": "2026-12-29T20:13:59.569783+08:00",
+            "calculation_timestamp": "2026-12-30T04:30:17.644004+08:00",
             "plain_definition": "Put 相對 Call 成交量比的 W252 百分位位於歷史高檔（>95）。",
             "market_mechanism": "Put 相對 Call 成交量比例偏高，可能反映避險需求、風險認知或不同方向交易需求；目前無法確認交易者的真正動機，也不能解讀為大量主動買 Put。",
             "risks": "RETEST；短歷史、訊號重疊與 regime 依賴尚待 prospective OOS；不得計入正式票數"
@@ -11097,7 +11097,7 @@
             "activation_ready": false,
             "daily_evaluation_ready": true,
             "formal_vote_eligible": false,
-            "calculation_timestamp": "2026-12-29T20:13:59.569783+08:00",
+            "calculation_timestamp": "2026-12-30T04:30:17.644004+08:00",
             "plain_definition": "Put 相對 Call 成交量比的 W60 百分位位於歷史高檔（>95）。",
             "market_mechanism": "Put 相對 Call 成交量比例偏高，可能反映避險需求、風險認知或不同方向交易需求；目前無法確認交易者的真正動機，也不能解讀為大量主動買 Put。",
             "risks": "RETEST；短歷史、訊號重疊與 regime 依賴尚待 prospective OOS；不得計入正式票數"
@@ -11158,7 +11158,7 @@
             "activation_ready": false,
             "daily_evaluation_ready": true,
             "formal_vote_eligible": false,
-            "calculation_timestamp": "2026-12-29T20:13:59.569783+08:00",
+            "calculation_timestamp": "2026-12-30T04:30:17.644004+08:00",
             "plain_definition": "Put 相對 Call 成交量比的 W756 百分位位於歷史高檔（>95）。",
             "market_mechanism": "Put 相對 Call 成交量比例偏高，可能反映避險需求、風險認知或不同方向交易需求；目前無法確認交易者的真正動機，也不能解讀為大量主動買 Put。",
             "risks": "RETEST；短歷史、訊號重疊與 regime 依賴尚待 prospective OOS；不得計入正式票數"
@@ -11219,7 +11219,7 @@
             "activation_ready": false,
             "daily_evaluation_ready": true,
             "formal_vote_eligible": false,
-            "calculation_timestamp": "2026-12-29T20:13:59.569783+08:00",
+            "calculation_timestamp": "2026-12-30T04:30:17.644004+08:00",
             "plain_definition": "Put 相對 Call 成交量比的 W252 百分位位於歷史高檔（>95）。",
             "market_mechanism": "Put 相對 Call 成交量比例偏高，可能反映避險需求、風險認知或不同方向交易需求；目前無法確認交易者的真正動機，也不能解讀為大量主動買 Put。",
             "risks": "RETEST；短歷史、訊號重疊與 regime 依賴尚待 prospective OOS；不得計入正式票數"
